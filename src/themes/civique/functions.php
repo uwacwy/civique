@@ -6,12 +6,50 @@
 */
 
 require "customizer.php";
-require "components/progress-bar.component.php";
 
-if (is_admin()) {
-	require "lib/class-civique-github-updater.php";
-	new Civique_Github_Updater();
-}
+// registered on every request so WP-Cron update checks can see it
+require_once "lib/class-civique-github-updater.php";
+new Civique_GitHub_Updater_V1([
+	"type" => "theme",
+	"slug" => "civique",
+	"basename" => "civique",
+	"repository" => "uwacwy/civique",
+	// releases before per-package tags were tagged "v{version}"
+	"legacy_tag_prefix" => "v",
+]);
+
+/*
+	The fundraiser widgets now ship in the separate "Civique Fundraiser" plugin.
+	Warn site owners whose sidebars still contain them.
+*/
+add_action("admin_notices", function () {
+	if (
+		!current_user_can("install_plugins") ||
+		class_exists("Civique_Fundraiser_Widget", false)
+	) {
+		return;
+	}
+
+	$legacy_widgets = ["civique_fundraiser", "civique_bloomerang_campaign"];
+	foreach ($legacy_widgets as $id_base) {
+		if (is_active_widget(false, false, $id_base, true)) {
+			printf(
+				'<div class="notice notice-warning"><p>%s</p></div>',
+				wp_kses_post(
+					sprintf(
+						/* translators: %s: link to the plugin releases page */
+						__(
+							'Civique fundraiser widgets have moved to the Civique Fundraiser plugin. <a href="%s">Download and activate the plugin</a> to display them again.',
+							"civique",
+						),
+						esc_url("https://github.com/uwacwy/civique/releases"),
+					),
+				),
+			);
+			return;
+		}
+	}
+});
 
 /*
 	h
@@ -90,19 +128,6 @@ if (!function_exists("civique_after_setup_theme")):
 	}
 
 	add_action("after_setup_theme", "civique_after_setup_theme");
-endif;
-
-if (!function_exists("civique_register_widgets")):
-	// register Foo_Widget widget
-	function civique_register_widgets()
-	{
-		require "widget-fundraiser.php";
-		require "widget-fundraiser-bloomerang.php";
-		// register_widget("Civique_Fundraiser_Widget");
-		register_widget(Civique_Fundraiser_Widget::class);
-		register_widget(Civique_Bloomerang_Campaign_Widget::class);
-	}
-	add_action("widgets_init", "civique_register_widgets");
 endif;
 
 if (!function_exists("civique_navigation_menus")):

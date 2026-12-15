@@ -17,6 +17,11 @@
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"build": "node esbuild.release.mjs",
+		"build:theme": "node esbuild.release.mjs --package=theme",
+		"build:plugin": "node esbuild.release.mjs --package=plugin",
+		"sync:updater": "node build/helpers/sync-updater.mjs",
+		"check:updater": "node build/helpers/sync-updater.mjs --check",
+		"test:updater": "docker run --rm -v \"$PWD:/app\" -w /app php:8.2-cli php tests/github-updater.test.php",
 		"watch": "node esbuild.dev.mjs"
 	},
 	"devDependencies": {
@@ -24,7 +29,6 @@
 		"@eslint/js": "^8.57.1",
 		"@prettier/plugin-php": "^0.22.3",
 		"@types/archiver": "^7.0.0",
-		"@types/gulp": "^4.0.18",
 		"@types/headroom.js": "^0.12.4",
 		"@types/modernizr": "^3.5.6",
 		"@typescript-eslint/eslint-plugin": "^6.21.0",
@@ -45,7 +49,6 @@
 		"eslint-plugin-react": "^7.37.2",
 		"eslint-plugin-react-hooks": "^4.6.2",
 		"globals": "^15.3.0",
-		"gulp": "^5.0.1",
 		"headroom.js": "^0.12.0",
 		"modernizr": "^3.13.1",
 		"postcss": "^8.5.6",

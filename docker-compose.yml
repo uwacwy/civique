@@ -43,9 +43,9 @@ services:
          - wordpress-data:/var/www/html
          - ${PWD}/wp/wp-config.php:/var/www/html/wp-config.php
          - ${PWD}/wp/wp-content/uploads:/var/www/html/wp-content/uploads
-         - ${PWD}/wp/wp-content/plugins:/var/www/html/wp-content/plugins
          - ${PWD}/wp/wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
-         - ${PWD}/civique:/var/www/html/wp-content/themes/civique
+         - ${PWD}/src/themes/civique:/var/www/html/wp-content/themes/civique
+         - ${PWD}/src/plugins/civique-fundraiser:/var/www/html/wp-content/plugins/civique-fundraiser
 volumes:
    db-data:
    wordpress-data:

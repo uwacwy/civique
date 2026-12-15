@@ -5,94 +5,24 @@
 //  a widget to display Bloomerang campaign metrics
 //
 
-require_once "components/progress-bar.component.php";
-
-class HtmlHelpers
-{
-	static function tag($name, $attributes = [], $content = "")
-	{
-		$attr_strs = [];
-		foreach ($attributes as $key => $value) {
-			// if boolean, like 'disabled' or 'checked'
-			if (is_bool($value)) {
-				if ($value) {
-					$attr_strs[] = esc_attr($key);
-				}
-				continue;
-			}
-
-			$attr_strs[] = sprintf('%s="%s"', esc_attr($key), esc_attr($value));
-		}
-		return sprintf(
-			'<%1$s %2$s>%3$s</%1$s>',
-			esc_html($name),
-			implode(" ", $attr_strs),
-			$content,
-		);
-	}
-
-	static function comment($text)
-	{
-		$is_multiline = strpos($text, "\n") !== false;
-		$template = $is_multiline
-			? implode("\n", ["<!--", "%s", "-->"])
-			: "<!-- %s -->";
-
-		// replace all '--' with typographic em dash to avoid breaking comment
-		$text = str_replace("--", "—", $text);
-
-		// replace '-->' with '==>' to avoid breaking comment
-		$text = str_replace("-->", "==>", $text);
-
-		return sprintf($template, $text);
-	}
+if (!defined("ABSPATH")) {
+	exit();
 }
 
-function labeled_text_field($label, $id, $name, $value)
-{
-	return HtmlHelpers::tag(
-		"p",
-		[],
-		HtmlHelpers::tag("label", ["for" => $id], esc_html($label)) .
-			HtmlHelpers::tag("input", [
-				"class" => "widefat",
-				"id" => $id,
-				"name" => $name,
-				"type" => "text",
-				"value" => $value,
-			]),
-	);
-}
-
-function control_reset_button(string $label, string $id, $value)
-{
-	return HtmlHelpers::tag(
-		"p",
-		[],
-		HtmlHelpers::tag(
-			"button",
-			[
-				"class" => "button button-secondary",
-				"id" => $id,
-				"type" => "button",
-				"data-default-value" => $value,
-			],
-			esc_html($label),
-		),
-	);
-}
+require_once __DIR__ . "/helpers.php";
+require_once __DIR__ . "/progress-bar.php";
 
 if (!defined("CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_WIDGET_TITLE")) {
 	define(
 		"CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_WIDGET_TITLE",
-		__("Fundraiser", "civique"),
+		__("Fundraiser", "civique-fundraiser"),
 	);
 }
 
 if (!defined("CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_CTA_TEXT")) {
 	define(
 		"CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_CTA_TEXT",
-		__("Donate to %s", "civique"),
+		__("Donate to %s", "civique-fundraiser"),
 	);
 }
 
@@ -109,11 +39,11 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 	{
 		parent::__construct(
 			"civique_bloomerang_campaign",
-			__("Civique Bloomerang Campaign", "civique"),
+			__("Civique Bloomerang Campaign", "civique-fundraiser"),
 			[
 				"description" => __(
 					"Displays fundraising progress for a Bloomerang campaign.",
-					"civique",
+					"civique-fundraiser",
 				),
 			],
 		);
@@ -130,10 +60,10 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 		// check if campaign_id and api_key are set
 		// if not, return comment string for site owner
 		if (empty($instance["campaign_id"]) || empty($instance["api_key"])) {
-			echo HtmlHelpers::comment(
+			echo Civique_Fundraiser_Html::comment(
 				__(
 					"Bloomerang Campaign Widget: Please set Campaign ID and API Key in widget settings.",
-					"civique",
+					"civique-fundraiser",
 				),
 			);
 			return;
@@ -182,7 +112,7 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 				"<p>%s</p>",
 				esc_html__(
 					"Campaign data is currently unavailable. Please try again later.",
-					"civique",
+					"civique-fundraiser",
 				),
 			);
 			echo $args["after_widget"];
@@ -204,11 +134,11 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 
 		$bar_width = $goal > 0 ? $pct : 100;
 
-		HtmlHelpers::tag(
+		Civique_Fundraiser_Html::tag(
 			"div",
 			["class" => "fundraiser"],
 			implode("", [
-				HtmlHelpers::tag(
+				Civique_Fundraiser_Html::tag(
 					"div",
 					[
 						"class" => "progress",
@@ -224,7 +154,7 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 		printf(
 			"<p>%s</p>",
 			sprintf(
-				esc_html__('Currently raised %1$s of %2$s goal', "civique"),
+				esc_html__('Currently raised %1$s of %2$s goal', "civique-fundraiser"),
 				'<strong>$' . number_format($progress, 0) . "</strong>",
 				'$' . number_format($goal, 0),
 			),
@@ -235,8 +165,11 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 			$custom_cta !== ""
 			? $custom_cta
 			: ($title_for_cta !== ""
-				? sprintf(esc_html__("Donate to %s", "civique"), $title_for_cta)
-				: esc_html__("Donate", "civique"));
+				? sprintf(
+					esc_html__("Donate to %s", "civique-fundraiser"),
+					$title_for_cta,
+				)
+				: esc_html__("Donate", "civique-fundraiser"));
 
 		if (!empty($donate_link)) {
 			printf(
@@ -334,42 +267,42 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 		$donate_link = isset($instance["donate_link"])
 			? $instance["donate_link"]
 			: "";
-		$campaign_id = $instance["campaign_id"];
-		$api_key = $instance["api_key"];
+		$campaign_id = $instance["campaign_id"] ?? "";
+		$api_key = $instance["api_key"] ?? "";
 
 		echo implode("", [
-			labeled_text_field(
-				__("Title:", "civique"),
+			civique_fundraiser_labeled_text_field(
+				__("Title:", "civique-fundraiser"),
 				$this->get_field_id("title"),
 				$this->get_field_name("title"),
 				$title,
 			),
-			labeled_text_field(
-				__("Campaign ID:", "civique"),
+			civique_fundraiser_labeled_text_field(
+				__("Campaign ID:", "civique-fundraiser"),
 				$this->get_field_id("campaign_id"),
 				$this->get_field_name("campaign_id"),
 				$campaign_id,
 			),
-			labeled_text_field(
-				__("API Key:", "civique"),
+			civique_fundraiser_labeled_text_field(
+				__("API Key:", "civique-fundraiser"),
 				$this->get_field_id("api_key"),
 				$this->get_field_name("api_key"),
 				$api_key,
 			),
-			labeled_text_field(
-				__("Link to Donate:", "civique"),
+			civique_fundraiser_labeled_text_field(
+				__("Link to Donate:", "civique-fundraiser"),
 				$this->get_field_id("donate_link"),
 				$this->get_field_name("donate_link"),
 				$donate_link,
 			),
-			labeled_text_field(
-				__("Call to Action Text:", "civique"),
+			civique_fundraiser_labeled_text_field(
+				__("Call to Action Text:", "civique-fundraiser"),
 				$this->get_field_id("cta_text"),
 				$this->get_field_name("cta_text"),
 				$cta_text,
 			),
-			labeled_text_field(
-				__("Cache Duration (minutes):", "civique"),
+			civique_fundraiser_labeled_text_field(
+				__("Cache Duration (minutes):", "civique-fundraiser"),
 				$this->get_field_id("cache_length"),
 				$this->get_field_name("cache_length"),
 				$cache_length,

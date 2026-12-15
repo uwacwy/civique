@@ -1,39 +1,45 @@
-name: Build Theme Release
+name: Build Release
 
+# Each package is released independently by pushing its own tag:
+#   civique-v1.2.0              -> theme  (asset civique-1.2.0.zip)
+#   civique-fundraiser-v1.0.0   -> plugin (asset civique-fundraiser-1.0.0.zip)
+# The WordPress updaters read these tags and asset names from GitHub Releases.
 on:
    push:
       tags:
-         - "v*"
-   workflow_dispatch:
+         - "civique-v*"
+         - "civique-fundraiser-v*"
+
+permissions:
+   contents: write
 
 jobs:
-   package:
+   release:
       runs-on: ubuntu-latest
       env:
          TERM: xterm-256color
          FORCE_COLOR: 1
+         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       steps:
          - name: Check out repository
            uses: actions/checkout@v4
 
-         - name: Get package.json version
-           id: get_version
+         - name: Resolve package from tag
+           id: pkg
            run: |
-              VERSION=$(node -p "require('./package.json').version")
-              echo "Package version: $VERSION"
-              echo "version=$VERSION" >> $GITHUB_OUTPUT
-
-              IS_DRAFT="false"
-               if [[ "$VERSION" == *"-"* ]]; then
-                  IS_DRAFT="true"
-               fi
-              echo "is_draft=$IS_DRAFT" >> $GITHUB_OUTPUT
-
-              IS_PRERELEASE="false"
-               if [[ "$VERSION" == *"alpha"* || "$VERSION" == *"beta"* || "$VERSION" == *"rc"* ]]; then
-                  IS_PRERELEASE="true"
-               fi
-              echo "is_prerelease=$IS_PRERELEASE" >> $GITHUB_OUTPUT
+              TAG="${GITHUB_REF_NAME}"
+              case "$TAG" in
+                 civique-fundraiser-v*) PACKAGE=plugin; SLUG=civique-fundraiser ;;
+                 civique-v*)            PACKAGE=theme;  SLUG=civique ;;
+                 *) echo "Unrecognized tag $TAG"; exit 1 ;;
+              esac
+              VERSION="${TAG#${SLUG}-v}"
+              PRERELEASE=false
+              if [[ "$VERSION" == *-* ]]; then PRERELEASE=true; fi
+              echo "package=$PACKAGE" >> "$GITHUB_OUTPUT"
+              echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+              echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+              echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
 
          - name: Set up Node.js
            uses: actions/setup-node@v4
@@ -44,44 +50,35 @@ jobs:
          - name: Install dependencies
            run: npm ci
 
-         - name: Build distributable zip
+         - name: Check shared updater copies
+           run: npm run check:updater
+
+         - name: Build package
+           run: npm run build -- --package=${{ steps.pkg.outputs.package }}
+
+         - name: Verify tag matches package version
            run: |
-              npm run build
-         - name: Print build outputs
-           if: always()
+              ZIP="dist/${{ steps.pkg.outputs.slug }}-${{ steps.pkg.outputs.version }}.zip"
+              if [ ! -f "$ZIP" ]; then
+                 echo "Expected $ZIP. The tag version must match the version in the package (package.json for the theme, plugin header for the plugin)."
+                 ls -la dist
+                 exit 1
+              fi
+              unzip -l "$ZIP"
+
+         - name: Create release
            run: |
-              echo "Contents of dist/:"
-              ls -la dist
+              ZIP="dist/${{ steps.pkg.outputs.slug }}-${{ steps.pkg.outputs.version }}.zip"
+              sha256sum "$ZIP" | sed 's#dist/##' > "$ZIP.sha256"
 
-              echo "Contents of dist/civique/:"
-              ls -la dist/civique
+              ARGS=(--title "${{ steps.pkg.outputs.slug }} ${{ steps.pkg.outputs.version }}" --generate-notes)
+              if [ "${{ steps.pkg.outputs.prerelease }}" = "true" ]; then
+                 ARGS+=(--prerelease)
+              fi
+              # plugin releases must never become "latest": older theme builds
+              # still query /releases/latest and would try to install the plugin zip
+              if [ "${{ steps.pkg.outputs.package }}" = "plugin" ]; then
+                 ARGS+=(--latest=false)
+              fi
 
-              echo "Contents of dist/civique-${{ steps.get_version.outputs.version }}.zip:"
-              unzip -l dist/civique-${{ steps.get_version.outputs.version }}.zip
-
-         - name: Upload artifact
-           uses: actions/upload-artifact@v4
-           with:
-              name: civique
-              path: dist/civique-${{ steps.get_version.outputs.version }}.zip
-
-         - name: Create Release
-           id: create_release
-           uses: actions/create-release@v1
-           env:
-              GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-           with:
-              tag_name: ${{ github.ref }}
-              release_name: Civique ${{ steps.get_version.outputs.version }}
-              draft: ${{ steps.get_version.outputs.is_draft }}
-              prerelease: ${{ steps.get_version.outputs.is_prerelease }}
-
-         - name: Upload Release Asset
-           uses: actions/upload-release-asset@v1
-           env:
-              GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-           with:
-              upload_url: ${{ steps.create_release.outputs.upload_url }}
-              asset_path: ./dist/civique-${{ steps.get_version.outputs.version }}.zip
-              asset_name: civique-${{ steps.get_version.outputs.version }}.zip
-              asset_content_type: application/zip
+              gh release create "$GITHUB_REF_NAME" "$ZIP" "$ZIP.sha256" "${ARGS[@]}"

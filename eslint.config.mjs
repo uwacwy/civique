@@ -18,8 +18,7 @@ export default [
 			"node_modules/**",
 			"vendor/**",
 			"dist/**",
-			"civique/**/*.min.css",
-			"civique-0.5.zip",
+			"src/**/*.min.css",
 		],
 	},
 	js.configs.recommended,
@@ -31,7 +30,7 @@ export default [
 		},
 	},
 	{
-		files: ["civique/**/*.js", "civique/**/*.ts", "build/**/*.mjs"],
+		files: ["src/**/*.js", "src/**/*.ts", "build/**/*.mjs"],
 		languageOptions: {
 			sourceType: "module",
 			globals: {

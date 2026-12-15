@@ -11,8 +11,11 @@ wp/
 # these are compiled in place so that you can run `npm run watch`
 # and see changes immediately
 #
-civique/assets/
-civique/civique.css
-civique/civique.css.map
-civique/civique.js
-civique/civique.js.map
+src/themes/civique/assets/
+src/themes/civique/civique.css
+src/themes/civique/civique.css.map
+src/themes/civique/civique.js
+src/themes/civique/civique.js.map
+src/plugins/civique-fundraiser/assets/*.css
+src/plugins/civique-fundraiser/fundraiser.css
+src/plugins/civique-fundraiser/fundraiser.css.map

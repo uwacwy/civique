@@ -31,6 +31,9 @@ export const writeWordPressStylesheet = (styleCssUrl) => () =>
 					"Author URI": "https://unitedwayalbanycounty.org",
 					Version: pkg.version,
 					License: pkg.license || "MIT",
+					"Requires at least": "6.0",
+					"Requires PHP": "7.4",
+					"Update URI": pkg.repository,
 					Description: pkg.description,
 					"Text Domain": "civique",
 				})

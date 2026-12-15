@@ -5,7 +5,7 @@
 		"moduleResolution": "Node",
 		"moduleDetection": "force",
 		"strict": true,
-		"rootDir": "civique",
+		"rootDir": "src",
 		"resolveJsonModule": true,
 		"isolatedModules": true,
 		"esModuleInterop": true,
@@ -13,5 +13,5 @@
 		"skipLibCheck": true,
 		"lib": ["DOM", "DOM.Iterable", "ES2018"]
 	},
-	"include": ["civique/**/*.ts"]
+	"include": ["src/**/*.ts"]
 }

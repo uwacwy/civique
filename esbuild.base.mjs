@@ -8,16 +8,6 @@ import postcss from "postcss";
  * @type {Partial<import("esbuild").BuildOptions>}
  */
 export const base = {
-	entryPoints: [
-		{
-			in: "civique/css/civique.scss",
-			out: "civique",
-		},
-		{
-			in: "civique/ts/civique.ts",
-			out: "civique",
-		},
-	],
 	bundle: true,
 	target: ["es2017"],
 	loader: {

@@ -4,6 +4,5 @@ vendor/
 dist/
 *.min.js
 *.min.css
-civique-0.5.zip
-civique/**/*.min.js
-civique/**/*.min.css
+src/**/*.min.js
+src/**/*.min.css

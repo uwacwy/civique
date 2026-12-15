@@ -1,9 +1,15 @@
 <?php
 
+if (!defined("ABSPATH")) {
+	exit();
+}
+
+require_once __DIR__ . "/progress-bar.php";
+
 /**
  * Civique Fundraiser Widget
  *
- * @package Civique
+ * @package Civique_Fundraiser
  */
 class Civique_Fundraiser_Widget extends WP_Widget
 {
@@ -14,11 +20,11 @@ class Civique_Fundraiser_Widget extends WP_Widget
 	{
 		parent::__construct(
 			"civique_fundraiser", // Base ID
-			__("Civique Fundraiser", "civique"), // Name
+			__("Civique Fundraiser", "civique-fundraiser"), // Name
 			[
 				"description" => __(
 					"This widget will show a fundraiser, and the current progress for the fundraiser.",
-					"civique",
+					"civique-fundraiser",
 				),
 			], // Args
 		);
@@ -53,23 +59,7 @@ class Civique_Fundraiser_Widget extends WP_Widget
 		if (!empty($title)) {
 			echo $args["before_title"] . $title . $args["after_title"];
 		}
-		if ($progress > $goal) {
-			echo sprintf(
-				'<div class="fundraiser">
-					<div class="progress" style="width: 100%%;">%2$s</div>
-				</div>',
-				$pct,
-				$pct_str,
-			);
-		} else {
-			echo sprintf(
-				'<div class="fundraiser">
-					<div class="progress" style="width: %1$f%%;">%2$s</div>
-				</div>',
-				$pct,
-				$pct_str,
-			);
-		}
+		echo civique_progress_bar(min(100, $pct), $pct_str);
 
 		echo sprintf(
 			'<p>Currently <strong>$%s</strong> of $%s goal</p>',

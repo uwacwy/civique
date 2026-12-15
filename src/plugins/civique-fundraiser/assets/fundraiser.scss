@@ -1,17 +1,15 @@
 //
-//	civique-widgets.scss
+//	fundraiser.scss
 //	--
-//	styling for Civique widgets
+//	styling for Civique Fundraiser widgets
+//	Colors can be themed through the --civique-* custom properties.
 //
-
-@use "./theme-tools" as *;
-@use "./civique-variables" as *;
 
 .civique-progress-bar {
 	display: block;
 	width: 100%;
 	height: 2em;
-	margin-bottom: $margin-bottom;
+	margin-bottom: 1em;
 	background-color: var(--civique-surface-void, #dfd);
 	height: 2em;
 	.civique-progress-bar__progress {
