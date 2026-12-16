@@ -10,7 +10,10 @@
 # git diff-index --quiet HEAD || echo "Git dirty, aborting" && exit 1
 
 # pass all args to npm version
-npm version "$@" --git-tag-version=false
+npm version "$@" --no-git-tag-version || {
+	echo "tag-all: Unable to tag version with npm"
+	exit 1
+	}
 
 # get rendered version from package.json
 v=$(node -p "require('./package.json').version")

@@ -40,7 +40,7 @@ export const replaceStrings = (replacements) => (subject) =>
  * Replace strings in a file
  * @param {URL}           fileUrl      url to file
  * @param {FindReplace[]} replacements
- * @return {Promise<void>}
+ * @return {() => Promise<void>} function to run replacements
  */
 export const replaceInFile =
 	(fileUrl, ...replacements) =>
