@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# Set version tags for civique-v* and civique-fundraiser-v*
+# and push
+
+# pass all args to npm version
+
+npm version "$@" --git-tag-version=false
+
+v=$(node -p "require('./package.json').version")
+
+git add .
+
+git commit -m "chore: bump version $v"
+
+git tag "civique-v$v"
+git tag "civique-fundraiser-v$v"
+git push
+git push --tags

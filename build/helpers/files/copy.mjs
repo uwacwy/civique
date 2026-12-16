@@ -3,28 +3,22 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mapLog } from "../Mapable.mjs";
-import { formatPath, trailingSlashIt } from "../Paths.mjs";
+import { formatPath, prettyPaths, trailingSlashIt } from "../Paths.mjs";
 import { serial, when } from "../Promises.mjs";
 import { thenLog } from "../Thenable.mjs";
 import { Curries } from "../Urls.mjs";
 
 /**
- * @typedef {Object} CopyFilesConfig
- * @property {string|string[]} globOrGlobs Glob pattern of files to copy from src to dst
- * @property {URL}             srcDirUrl   Source directory URL
- * @property {URL}             dstDirUrl   Destination directory URL
- */
-
-/**
- *
+ * Copy files from src to dst.
  * @param {CopyFilesConfig} config
+ * @param {string}          message log message
  * @return {() => Promise<void>} function that copies files when called
  */
 
 export const copyFiles =
-	({ globOrGlobs, srcDirUrl, dstDirUrl }) =>
+	({ globOrGlobs, srcDirUrl, dstDirUrl }, message = "Copying files...") =>
 	() =>
-		when(`Copying files...`, {
+		when(message, {
 			globs: Array.isArray(globOrGlobs) ? globOrGlobs : [globOrGlobs],
 			urls: {
 				src: srcDirUrl,
@@ -50,11 +44,8 @@ export const copyFiles =
 			}))
 			.then(
 				thenLog("copy-files", {
-					project: (ctx) =>
-						[
-							`${formatPath(ctx.absolutePaths.src, ctx.absolutePaths.cwd)}`,
-							`${formatPath(ctx.absolutePaths.dst, ctx.absolutePaths.cwd)}`,
-						].join(" → "),
+					project: ({ absolutePaths: { src, dst, cwd } }) =>
+						prettyPaths(`${src} → ${dst}`, [src, dst], cwd),
 				})
 			)
 			.then((ctx) =>
@@ -62,13 +53,7 @@ export const copyFiles =
 					cbfs.glob(
 						globOrGlobs,
 						{ cwd: ctx.absolutePaths.src },
-						(err, files) => {
-							if (err) {
-								return reject(err);
-							}
-
-							return resolve(files);
-						}
+						(err, files) => (err ? reject(err) : resolve(files))
 					)
 				).then((/**@type {string[]} */ files) => ({
 					...ctx,
@@ -125,38 +110,27 @@ export const copyFiles =
 						...joined.map(({ src }) => src.length)
 					);
 
-					/** @type {Array<Promise<void>>} */
-					const files = ctx.files
-						.map((file) => ({
-							srcFilePath: path.join(ctx.absolutePaths.src, file),
-							dstFilePath: path.join(ctx.absolutePaths.dst, file),
-						}))
-						.map(({ srcFilePath, dstFilePath }, idx, all) =>
-							fs.copyFile(srcFilePath, dstFilePath).then(
-								thenLog("copy-files", {
-									idx,
-									length: all.length,
-									project: () =>
-										`${srcFilePath.padEnd(columnWidth, " ")} → ${dstFilePath}`
-											.replace(
-												srcFilePath,
-												formatPath(
-													srcFilePath,
-													ctx.absolutePaths.cwd
-												)
-											)
-											.replace(
-												dstFilePath,
-												formatPath(
-													dstFilePath,
-													ctx.absolutePaths.cwd
-												)
+					return resolve(
+						ctx.files
+							.map((file) => ({
+								srcFilePath: path.join(ctx.absolutePaths.src, file),
+								dstFilePath: path.join(ctx.absolutePaths.dst, file),
+							}))
+							.map(({ srcFilePath, dstFilePath }, idx, all) =>
+								fs.copyFile(srcFilePath, dstFilePath).then(
+									thenLog("copy-files", {
+										idx,
+										length: all.length,
+										project: () =>
+											prettyPaths(
+												`${srcFilePath.padEnd(columnWidth, " ")} → ${dstFilePath}`,
+												[srcFilePath, dstFilePath],
+												ctx.absolutePaths.cwd
 											),
-								})
+									})
+								)
 							)
-						);
-
-					return resolve(files);
+					);
 				}).then((promises) => serial(promises).then(() => ctx))
 			)
 			.then(() => Promise.resolve());

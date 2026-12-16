@@ -1,16 +1,6 @@
 <?php
 /**
- * Plugin Name:       Civique Fundraiser
- * Plugin URI:        https://github.com/uwacwy/civique
- * Description:       Fundraiser progress widgets for non-profit sites: a manual goal/progress widget and a Bloomerang campaign widget.
- * Version:           1.0.0-beta.1
- * Requires at least: 6.0
- * Requires PHP:      7.4
- * Author:            Brad Kovach
- * Author URI:        https://unitedwayalbanycounty.org
- * License:           MIT
- * Text Domain:       civique-fundraiser
- * Update URI:        https://github.com/uwacwy/civique
+ * Plugin Name: Civique Fundraiser
  */
 
 if (!defined("ABSPATH")) {

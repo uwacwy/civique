@@ -130,3 +130,21 @@ export const prettyCwdRelPath = (filePath) => {
 	const rel = path.relative(cwd, filePath);
 	return formatPath(rel, cwd);
 };
+/**
+ * @typedef {Object} CopyFilesConfig
+ * @property {string|string[]} globOrGlobs Glob pattern of files to copy from src to dst
+ * @property {URL}             srcDirUrl   Source directory URL
+ * @property {URL}             dstDirUrl   Destination directory URL
+ */
+/**
+ *
+ * @param {string}   subject string to make pretty
+ * @param {string[]} paths   paths to prettify
+ * @param {string}   cwd     current working directory
+ * @return {string} subject, prettified
+ */
+export const prettyPaths = (subject, paths, cwd) =>
+	paths.reduce(
+		(result, p) => result.replaceAll(p, formatPath(p, cwd)),
+		subject
+	);

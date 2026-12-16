@@ -15,5 +15,6 @@
 				"phpVersion": "8.0"
 			}
 		}
-	]
+	],
+	"quoteProps": "consistent"
 }

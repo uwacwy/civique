@@ -6,22 +6,21 @@
 //   node esbuild.release.mjs --package=theme build one package (theme|plugin)
 //
 
-
-import { base } from "./esbuild.base.mjs";
+import pkg from "./package.json" with { type: "json" };
 
 import { distDir, packages, zipUrl } from "./build/packages.mjs";
 
-import { esbuildBundle, printEsbuildResult } from "./build/helpers/Esbuild.mjs";
 import { copyFiles } from "./build/helpers/files/copy.mjs";
 import { mkdir } from "./build/helpers/files/mkdir.mjs";
 import { zipFiles } from "./build/helpers/files/zip.mjs";
 import { syncUpdater } from "./build/helpers/sync-updater.mjs";
 import { when } from "./build/helpers/Promises.mjs";
 import { thenLog } from "./build/helpers/Thenable.mjs";
-import { writeWordPressStylesheet } from "./build/helpers/WordPress.mjs";
+import { buildWordPressHeader } from "./build/helpers/WordPress.mjs";
+import { replaceInFile } from "./build/helpers/Strings.mjs";
+import { bundleWithEsbuild } from "./build/helpers/Esbuild.mjs";
 
 const rootUrl = new URL("./", import.meta.url);
-
 /**
  * @param {import("./build/packages.mjs").PackageConfig} p package to build
  * @return {Promise<unknown>} resolves when the zip has been written
@@ -39,57 +38,103 @@ const buildPackage = (p) => {
 			]
 		: [{ suffix: "", sourcemap: false, minify: true }];
 
-	return variants
-		.reduce(
-			(chain, variant) =>
-				chain
-					.then(
-						esbuildBundle({
-							...base,
-							entryPoints: p.entryPoints.map((e) => ({
-								in: e.in,
-								out: e.out + variant.suffix,
-							})),
-							outdir,
-							metafile: true,
-							sourcemap: variant.sourcemap,
-							minify: variant.minify,
-							treeShaking: variant.minify,
-							assetNames: "assets/[hash]",
-						})
-					)
-					.then(printEsbuildResult()),
-			when(`Building ${p.kind} ${p.slug} ${p.version}...`).then(
-				mkdir(dstDirUrl, !process.argv.includes("--no-clean"))
+	/** @type {Record<'theme'|'plugin', string>} */
+	const stubHeaders = {
+		theme: buildWordPressHeader({
+			"Theme Name": "Civique",
+		}),
+		plugin: buildWordPressHeader({
+			"Plugin Name": "Civique Fundraiser",
+		}),
+	};
+
+	const commonHeader = {
+		"Author": pkg.author,
+		"Author URI": "https://unitedwayalbanycounty.org",
+		"Version": pkg.version,
+		"License": pkg.license || "MIT",
+		"Requires at least": "6.0",
+		"Requires PHP": "7.4",
+		"Update URI": pkg.repository,
+		"Description": pkg.description,
+	};
+
+	return when(`Packaging ${p.kind} ${p.slug} ${p.version}...`)
+		.then(
+			mkdir(
+				{
+					url: dstDirUrl,
+					clean: !process.argv.includes("--no-clean"),
+				},
+				`Creating ${p.kind} output directory...`
 			)
 		)
 		.then(
-			copyFiles({
-				globOrGlobs: p.copyGlobs,
-				srcDirUrl: p.srcDir,
-				dstDirUrl,
-			})
+			bundleWithEsbuild(
+				{ variants, outdir, packageConfig: p },
+				`Bundling ${p.kind} assets...`
+			)
 		)
 		.then(
-			copyFiles({
-				globOrGlobs: ["./LICENSE", ...(isTheme ? ["./README.md"] : [])],
-				srcDirUrl: rootUrl,
-				dstDirUrl,
-			})
+			copyFiles(
+				{
+					globOrGlobs: p.copyGlobs,
+					srcDirUrl: p.srcDir,
+					dstDirUrl,
+				},
+				`Copying ${p.kind} files...`
+			)
 		)
-		.then(() =>
-			isTheme
-				? writeWordPressStylesheet(new URL("./style.css", dstDirUrl))()
-				: undefined
+		.then(
+			copyFiles(
+				{
+					globOrGlobs: ["./LICENSE", ...(isTheme ? ["./README.md"] : [])],
+					srcDirUrl: rootUrl,
+					dstDirUrl,
+				},
+				`Copying LICENSE and README files...`
+			)
 		)
-		.then(zipFiles(zipUrl(p), dstDirUrl))
+		.then(
+			replaceInFile(
+				new URL(
+					isTheme ? "./style.css" : "./civique-fundraiser.php",
+					dstDirUrl
+				),
+				{
+					find: stubHeaders.theme,
+					replace: buildWordPressHeader({
+						...commonHeader,
+						"Theme Name": "Civique",
+						"Theme URI": pkg.repository,
+						"Text Domain": "civique",
+					}),
+				},
+				{
+					find: stubHeaders.plugin,
+					replace: buildWordPressHeader({
+						...commonHeader,
+						"Plugin Name": "Civique Fundraiser",
+						"Plugin URI": pkg.repository,
+						"Text Domain": "civique-fundraiser",
+					}),
+				}
+			)
+		)
+		.then(
+			zipFiles(
+				{ zipFileUrl: zipUrl(p), dirUrl: dstDirUrl },
+				`Zipping {dir} to {zip}...`
+			)
+		)
 		.then((artifact) =>
-			when(`Built '${p.slug}'.`, { artifact }).then(
+			when(`Built '${p.slug}' ${p.kind}.`, { artifact }).then(
 				thenLog("artifact", {
 					project: (a) => a.artifact,
 				})
 			)
-		);
+		)
+		.then(() => console.log());
 };
 
 const selected = process.argv
