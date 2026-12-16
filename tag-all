@@ -3,6 +3,9 @@
 # Set version tags for civique-v* and civique-fundraiser-v*
 # and push
 
+# if no args, abort
+[ $# -eq 0 ] && echo "No version specified" && exit 1
+
 # if git dirty, abort
 git diff-index --quiet HEAD || echo "Git dirty, aborting" && exit 1
 
