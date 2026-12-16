@@ -3,10 +3,13 @@
 # Set version tags for civique-v* and civique-fundraiser-v*
 # and push
 
-# pass all args to npm version
+# if git dirty, abort
+git diff-index --quiet HEAD || echo "Git dirty, aborting" && exit 1
 
+# pass all args to npm version
 npm version "$@" --git-tag-version=false
 
+# get rendered version from package.json
 v=$(node -p "require('./package.json').version")
 
 git add .
