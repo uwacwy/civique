@@ -7,6 +7,41 @@
 @use "./theme-tools" as *;
 @use "./civique-variables" as *;
 
+$header-background: var(--civique-header-background-color, #{$civique-blue});
+$header-dark-10: var(
+	--civique-header-background-dark-10,
+	#{darken-color($menu-background-color, 10%)}
+);
+$header-dark-20: var(
+	--civique-header-background-dark-20,
+	#{darken-color($menu-background-color, 20%)}
+);
+$header-light-10: var(
+	--civique-header-background-light-10,
+	#{lighten-color($menu-background-color, 10%)}
+);
+$header-light-20: var(
+	--civique-header-background-light-20,
+	#{lighten-color($menu-background-color, 20%)}
+);
+$header-translucent: var(
+	--civique-header-background-transparent-07,
+	#{transparentize-color($menu-background-color, 0.07)}
+);
+$header-logo-width: var(--civique-header-logo-width, #{$header-image-width});
+
+header.main-header nav.menu li.donate {
+	padding: 0;
+	background-color: var(
+		--civique-donate-button-color,
+		#{$donate-background-color}
+	);
+	a {
+		padding-left: 1.5em;
+		padding-right: 1.5em;
+	}
+}
+
 .headroom {
 	@include transition(transform 200ms linear);
 }
@@ -15,6 +50,56 @@
 }
 .headroom--unpinned {
 	@include transform(translateY(-100%));
+}
+
+.main-header nav[data-submenu-label] {
+	li {
+		position: relative;
+	}
+
+	li > :is(.sub-menu, .children) {
+		display: none;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	li.submenu-open > :is(.sub-menu, .children),
+	.no-js & li:focus-within > :is(.sub-menu, .children) {
+		display: block;
+	}
+
+	@media (hover: hover) {
+		.no-js & li:hover > :is(.sub-menu, .children) {
+			display: block;
+		}
+	}
+
+	li.has-submenu > a {
+		padding-right: 2.5rem;
+	}
+
+	.submenu-toggle {
+		position: absolute;
+		top: 0;
+		right: 0;
+		min-width: 2.25rem;
+		min-height: 2.25rem;
+		padding: 0;
+		color: inherit;
+		background: transparent;
+		border: 0;
+		cursor: pointer;
+
+		&::before {
+			content: var(--civique-submenu-caret, "\f347");
+			font: 1rem "dashicons";
+		}
+
+		&[aria-expanded="true"]::before {
+			content: var(--civique-submenu-caret, "\f343");
+		}
+	}
 }
 
 @media screen and (max-width: 782px) {
@@ -37,7 +122,7 @@
 	}
 
 	header.main-header {
-		background: $menu-background-color;
+		background: $header-background;
 		padding: 8px;
 		@include clearfix;
 	}
@@ -81,20 +166,14 @@
 							padding: 0.5em;
 						}
 
-						> .sub-menu {
-							list-style: none;
-							margin: 0;
-							padding: 0;
+						> :is(.sub-menu, .children) {
 							a {
 								padding: 0.5em;
 								padding-left: 1em;
 								display: block;
 								border-bottom: solid 1px $border-color;
 							}
-							.sub-menu {
-								list-style: none;
-								margin: 0;
-								padding: 0;
+							:is(.sub-menu, .children) {
 								a {
 									padding-left: 2em;
 								}
@@ -119,7 +198,7 @@
 							display: none;
 						}
 						.search-field {
-							background: lighten-color($menu-background-color, 20%);
+							background: $header-light-20;
 							text-align: center;
 							width: 100%;
 							border: none;
@@ -143,7 +222,7 @@
 	}
 
 	.mobile-menu-toggle {
-		border-color: darken-color($menu-background-color, 20%);
+		border-color: $header-dark-20;
 		background: #fff;
 		margin: 0;
 		padding: 4px;
@@ -154,7 +233,7 @@
 			display: block;
 			height: 4px;
 			width: 32px;
-			background: $menu-background-color;
+			background: $header-background;
 		}
 		.borderradius & {
 			border-radius: 3px;
@@ -181,8 +260,7 @@ header.main-header {
 
 		h1 {
 			a {
-				padding-left: $header-image-width;
-				@media screen and (min-width: 640px) and (max-width: 1300px) {
+				@media screen and (min-width: 641px) and (max-width: 1300px) {
 					text-indent: -9999px;
 				}
 			}
@@ -248,10 +326,10 @@ header.main-header {
 			padding: 0;
 
 			> li {
-				z-index: $z-header + 1;
+				z-index: calc($z-header + 1);
 				float: left;
 				line-height: 100%;
-				padding: 0 1em;
+				padding: 0 0.5em;
 				position: relative;
 
 				&.icon-home a:before {
@@ -264,36 +342,21 @@ header.main-header {
 					vertical-align: top;
 				}
 
-				&.menu-item-has-children > a:after {
-					color: inherit;
-					content: "\f347";
-					display: inline-block;
-					font-family: "dashicons";
-					font-size: 18px;
-					margin-left: 10px;
-					vertical-align: middle;
-				}
-
-				.no-js &:hover, // falls back to a CSS hover if we don't have JS on
-				.js &.hover // uses hoverIntent to make the usability a little fresher
-				{
+				&:hover,
+				&.submenu-open {
 					background: #fff;
+					color: $header-background;
 
 					> a {
-						background: #fff;
-						color: $civique-blue;
-					}
-
-					> ul.sub-menu {
-						display: block;
+						color: inherit;
 					}
 				}
 
 				> a {
 					color: #fff;
 					display: block;
-					font-size: 1.5em;
-					font-weight: 100;
+					font-size: 1rem;
+					font-weight: $font-weight-normal;
 					height: $header-height;
 					line-height: $header-height;
 					text-decoration: none;
@@ -301,22 +364,19 @@ header.main-header {
 					&:hover {
 					}
 				}
-				> ul.sub-menu {
+				> :is(.sub-menu, .children) {
 					background: #fff;
-					display: none;
+					color: $civique-blue;
 					left: -1px;
-					list-style: none;
 					margin: -1px 0 0 0;
-					padding: 0;
 					position: absolute;
 					top: 100%;
 					width: 250px;
-					z-index: $z-header - 2;
+					z-index: calc($z-header - 2);
 
-					border-bottom: 3px solid
-						darken-color($menu-background-color, 10%);
-					border-left: solid 1px darken-color($menu-background-color, 10%);
-					border-right: solid 1px darken-color($menu-background-color, 10%);
+					border-bottom: 3px solid $header-dark-10;
+					border-left: solid 1px $header-dark-10;
+					border-right: solid 1px $header-dark-10;
 
 					> li {
 						a {
@@ -327,32 +387,73 @@ header.main-header {
 						}
 					}
 
-					.sub-menu {
-						margin: 0;
-						padding: 0;
-						list-style: none;
+					li > :is(.sub-menu, .children) {
+						position: absolute;
+						top: 0;
+						left: 100%;
+						width: 250px;
+						background: #eee;
+						border: 1px solid $header-dark-10;
+						z-index: 1;
+					}
 
-						a {
-							background-color: #eee;
-							padding-left: 1em;
-						}
+					li > .submenu-flyout-left {
+						right: 100%;
+						left: auto;
+					}
+
+					&:not(:has(li > :is(.sub-menu, .children))),
+					li
+						> :is(.sub-menu, .children):not(
+							:has(li > :is(.sub-menu, .children))
+						) {
+						max-height: 70vh;
+						overflow-y: auto;
 					}
 				}
 			}
 		}
 	}
 
+	.main-header nav[data-submenu-label] > ul > li {
+		&.has-submenu > a {
+			padding-right: 1.625rem;
+		}
+
+		> .submenu-toggle {
+			right: 0.5em;
+			min-width: 1.5rem;
+			height: $header-height;
+		}
+
+		li > .submenu-toggle {
+			--civique-submenu-caret: "\f345";
+			top: 50%;
+			transform: translateY(-50%);
+			display: grid;
+			place-items: center;
+
+			&::before {
+				line-height: 1;
+			}
+		}
+
+		li:has(> .submenu-flyout-left) > .submenu-toggle {
+			--civique-submenu-caret: "\f341";
+		}
+	}
+
 	header.main-header {
-		background-color: $menu-background-color;
+		background-color: $header-background;
 		color: #fff;
 		display: block;
 		height: $header-height;
 		width: 100%;
-		border-bottom: solid 1px darken-color($menu-background-color, 10%);
+		border-bottom: solid 1px $header-dark-20;
 		@include clearfix;
 
 		.rgba & {
-			background-color: transparentize-color($menu-background-color, 0.07);
+			background-color: $header-translucent;
 		}
 
 		section.brand {
@@ -366,13 +467,22 @@ header.main-header {
 				padding: 0;
 
 				a {
-					background: URL("img/brand_logo.png") no-repeat left 50%;
+					background: var(
+							--civique-header-logo-image,
+							url("./img/brand_logo.png")
+						)
+						no-repeat left center;
+					background-size: $header-logo-width auto;
 					text-decoration: none;
 					display: block;
 					line-height: $header-height;
 					font-weight: 400;
 					color: #fff;
-					padding-left: $header-image-width + 20px;
+					padding-left: calc(#{$header-logo-width} + 20px);
+
+					@media screen and (max-width: 1300px) {
+						padding-left: $header-logo-width;
+					}
 				}
 			}
 		}
@@ -387,7 +497,7 @@ header.main-header {
 				list-style: none;
 			}
 			.search-li {
-				$structure-color: #fff;
+				$structure-color: var(--civique-search-foreground, #fff);
 
 				float: right;
 				margin: 30px 2em;
@@ -411,12 +521,12 @@ header.main-header {
 					@include transition(all 200ms linear);
 
 					&:hover {
-						background-color: lighten-color($menu-background-color, 10%);
+						background-color: $header-light-10;
 					}
 					&:focus {
 						background-color: $structure-color !important;
-						border-bottom-color: $menu-background-color;
-						color: $civique-blue;
+						border-bottom-color: $header-background;
+						color: #000;
 					}
 				}
 				.search-submit {

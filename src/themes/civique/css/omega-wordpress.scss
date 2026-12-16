@@ -6,7 +6,18 @@
 
 @use "./theme-tools" as *;
 @use "./civique-variables" as *;
+@use "./omega-forms" as forms;
 @use "sass:math";
+
+$blue-light-40: var(
+	--civique-blue-light-40,
+	#{lighten-color($civique-blue-default, 40%)}
+);
+$blue-light-50: var(
+	--civique-blue-light-50,
+	#{lighten-color($civique-blue-default, 50%)}
+);
+$half-margin: calc($margin-bottom / 2);
 
 article {
 	@include clearfix;
@@ -48,19 +59,14 @@ article {
 	.form-submit {
 		input[type="submit"] {
 			margin: 0;
-			padding: 0;
 			display: inline-block;
-			border-radius: 4px;
+			border-radius: var(--civique-button-radius, 4px);
 			border: none;
-			background-color: $civique-blue;
-			color: #fff;
-			padding: 10px;
+			padding: var(--civique-button-padding, 10px);
 
+			@include forms.button-palette;
 			@include transition(background 200ms ease-in-out);
 
-			&:hover {
-				background-color: lighten-color($civique-blue, 10%);
-			}
 			&:active {
 				margin: 2px 0 -2px;
 			}
@@ -88,14 +94,14 @@ article {
 
 		&.bypostauthor {
 			border: solid 1px $civique-blue;
-			background: lighten-color($civique-blue, 40%) !important;
+			background: $blue-light-40 !important;
 			&.alt {
-				background: lighten-color($civique-blue, 50%) !important;
+				background: $blue-light-50 !important;
 			}
 		}
 
 		.comment-content p {
-			margin: math.div($margin-bottom, 2) 0;
+			margin: $half-margin 0;
 		}
 
 		ol.children {
@@ -119,7 +125,7 @@ article {
 		}
 
 		.comment-meta {
-			margin-bottom: math.div($margin-bottom, 2);
+			margin-bottom: $half-margin;
 		}
 
 		.reply a:before {
@@ -247,41 +253,39 @@ ul.sidebar {
 
 	> div > em {
 		text-align: center;
-		padding: 0.8em;
+		padding: var(--civique-button-padding, 0.8em);
 		display: block;
-		background: #ddd;
-		color: #999;
+		border-radius: var(--civique-button-radius, 0);
+		background-color: var(--civique-button-disabled-background, #ddd);
+		color: var(--civique-button-disabled-foreground, #999);
 	}
 
 	a {
 		display: block;
 		text-align: center;
 		text-decoration: none;
-		color: #fff;
-		background: $civique-blue;
-		padding: 0.8em;
+		padding: var(--civique-button-padding, 0.8em);
+		border-radius: var(--civique-button-radius, 0);
+		@include forms.button-palette;
 	}
 }
 
 .pagination {
 	margin-bottom: $margin-bottom;
 
-	* a:hover {
-		background: lighten-color($civique-blue, 10%);
-	}
-
 	span.meta {
 		display: inline-block;
 		padding: 0.5em;
 		font-weight: 700;
 	}
-	span.inactive a {
+	span.inactive a,
+	a.post-page-numbers {
 		display: inline-block;
-		padding: 0.5em;
-		width: 2em;
+		padding: var(--civique-button-padding, 0.5em);
+		min-width: 2em;
 		text-align: center;
-		background-color: $civique-blue;
-		color: #fff;
+		border-radius: var(--civique-button-radius, 0);
+		@include forms.button-palette;
 	}
 	span.active {
 		display: inline-block;

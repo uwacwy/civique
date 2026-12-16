@@ -1,5 +1,4 @@
 import Headroom from "headroom.js";
-import hoverintent from "./hoverintent/hoverintent";
 
 // Entry point for the modern Civique front-end bundle.
 // TODO: Port legacy functionality from civique/js/lhs.js into modular TypeScript components.
@@ -60,15 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	});
 	headroom.init();
 
-	// add has-submenu class to parents of .sub-menu
-	$(".sub-menu").forEach((submenu) => {
-		const parent = submenu.parentElement;
-		if (parent) {
-			parent.classList.add("has-submenu");
-		}
-	});
-
-	// toggle hover class on touch nav menu items
 	$(".mobile-menu-toggle").forEach((toggle) => {
 		toggle.addEventListener("click", (e) => {
 			e.preventDefault();
@@ -85,28 +75,99 @@ document.addEventListener("DOMContentLoaded", () => {
 		});
 	});
 
-	if (deviceSupportsTouch()) {
-		$(".touch nav.menu>ul>li").forEach((li) => {
-			li.addEventListener("click", () => {
-				toggleClass(li, "hover");
+	const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+	const desktopMenu = window.matchMedia("(min-width: 641px)");
+	$<HTMLElement>(".main-header nav[data-submenu-label]").forEach((nav) => {
+		const label = nav.getAttribute("data-submenu-label");
+		if (!label) return;
+
+		const disclosures: Array<() => void> = [];
+		nav.querySelectorAll<HTMLUListElement>(
+			"li > ul:is(.sub-menu, .children)"
+		).forEach((submenu, index) => {
+			const item = submenu.parentElement;
+			const link = item?.querySelector(":scope > a");
+			if (!item || !link) return;
+
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "submenu-toggle";
+			submenu.id ||= `civique-submenu-${index + 1}`;
+			button.setAttribute("aria-controls", submenu.id);
+			button.setAttribute(
+				"aria-label",
+				label.replace("%s", () => link.textContent?.trim() ?? "")
+			);
+			link.after(button);
+			item.classList.add("has-submenu");
+
+			let pinned = false;
+			const setExpanded = (expanded: boolean) => {
+				submenu.classList.remove("submenu-flyout-left");
+				item.classList.toggle("submenu-open", expanded);
+				if (
+					expanded &&
+					desktopMenu.matches &&
+					item.parentElement !== nav.firstElementChild
+				) {
+					const bounds = submenu.getBoundingClientRect();
+					const viewportWidth = document.documentElement.clientWidth;
+					if (
+						bounds.right > viewportWidth &&
+						item.getBoundingClientRect().left >
+							viewportWidth - bounds.left
+					) {
+						submenu.classList.add("submenu-flyout-left");
+					}
+				}
+				button.setAttribute("aria-expanded", String(expanded));
+			};
+			const close = () => {
+				pinned = false;
+				setExpanded(false);
+			};
+			close();
+			disclosures.push(close);
+
+			button.addEventListener("click", () => {
+				pinned = button.getAttribute("aria-expanded") === "false";
+				setExpanded(pinned);
+			});
+			item.addEventListener("pointerenter", (event) => {
+				if (hover.matches && event.pointerType === "mouse")
+					setExpanded(true);
+			});
+			item.addEventListener("pointerleave", (event) => {
+				if (
+					event.pointerType === "mouse" &&
+					!pinned &&
+					!submenu.contains(document.activeElement)
+				)
+					close();
+			});
+			item.addEventListener("focusout", (event) => {
+				if (
+					!(event.relatedTarget instanceof Node) ||
+					!item.contains(event.relatedTarget)
+				)
+					close();
+			});
+			item.addEventListener("keydown", (event) => {
+				if (
+					event.key !== "Escape" ||
+					!item.classList.contains("submenu-open")
+				)
+					return;
+				event.stopPropagation();
+				button.focus();
+				close();
 			});
 		});
-	} else {
-		$<HTMLLIElement>("nav.menu>ul>li").forEach((li) => {
-			hoverintent(
-				li,
-				() => li.classList.add("hover"),
-				() => li.classList.remove("hover")
-			).options({ interval: 50 });
-		});
-	}
 
-	// jQuery(".touch nav.menu>ul>li").click(function () {
-	// 	const $this = jQuery(this);
-	// 	if ($this.hasClass("hover")) {
-	// 		$this.removeClass("hover");
-	// 	} else {
-	// 		$this.addClass("hover");
-	// 	}
-	// });
+		document.addEventListener("click", (event) => {
+			if (event.target instanceof Node && !nav.contains(event.target)) {
+				disclosures.forEach((close) => close());
+			}
+		});
+	});
 });

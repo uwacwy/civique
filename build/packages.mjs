@@ -40,7 +40,7 @@ export const packages = {
 			{ in: "src/themes/civique/css/civique.scss", out: "civique" },
 			{ in: "src/themes/civique/ts/civique.ts", out: "civique" },
 		],
-		copyGlobs: ["**/*.php"],
+		copyGlobs: ["**/*.php", "css/img/brand_logo.png"],
 	},
 	plugin: {
 		kind: "plugin",

@@ -12,15 +12,29 @@ services:
       volumes:
          - db-data:/var/lib/mysql
 
+   # Local mail catcher (self-hosted Mailtrap equivalent): SMTP on 1025, web UI on 8025
+   mailpit:
+      image: axllent/mailpit:latest
+      container_name: civique-mailpit
+      restart: unless-stopped
+      ports:
+         - "8025:8025"
+
    wordpress:
-      image: wordpress:6
+      image: wordpress:latest
       container_name: civique-wordpress
       depends_on:
          - db
+         - mailpit
       restart: unless-stopped
+      # Remap www-data to your uid/gid so Apache (and the files the image's
+      # entrypoint chowns) match your host user and ./wp stays writable.
+      # Override with `UID=$(id -u) GID=$(id -g)` if you are not 1000.
+      command:
+         - sh
+         - -c
+         - groupmod -o -g ${GID:-1000} www-data && usermod -o -u ${UID:-1000} www-data && exec docker-entrypoint.sh apache2-foreground
       environment:
-         UID: "1000"
-         GID: "1000"
          WORDPRESS_DB_HOST: db:3306
          WORDPRESS_DB_USER: wordpress
          WORDPRESS_DB_PASSWORD: wordpress
@@ -36,16 +50,28 @@ services:
 
             // use debug scripts
             define('SCRIPT_DEBUG', true);
-      user: "1000:1000"
       ports:
          - "8080:80"
-      volumes:
-         - wordpress-data:/var/www/html
-         - ${PWD}/wp/wp-config.php:/var/www/html/wp-config.php
-         - ${PWD}/wp/wp-content/uploads:/var/www/html/wp-content/uploads
-         - ${PWD}/wp/wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
-         - ${PWD}/src/themes/civique:/var/www/html/wp-content/themes/civique
-         - ${PWD}/src/plugins/civique-fundraiser:/var/www/html/wp-content/plugins/civique-fundraiser
+      volumes: &wordpress-volumes
+         # the whole WordPress install lives in ./wp (gitignored)
+         - ./wp:/var/www/html
+         # routes wp_mail() to Mailpit (inbox at http://localhost:8025)
+         - ./docker/mailpit.php:/var/www/html/wp-content/mu-plugins/mailpit.php:ro
+         - ./src/themes/civique:/var/www/html/wp-content/themes/civique
+         - ./src/plugins/civique-fundraiser:/var/www/html/wp-content/plugins/civique-fundraiser
+
+   cli:
+      image: wordpress:cli
+      container_name: civique-cli
+      depends_on:
+         - db
+         - wordpress
+      environment:
+         WORDPRESS_DB_HOST: db:3306
+         WORDPRESS_DB_USER: wordpress
+         WORDPRESS_DB_PASSWORD: wordpress
+         WORDPRESS_DB_NAME: wordpress
+      volumes: *wordpress-volumes
+
 volumes:
    db-data:
-   wordpress-data:

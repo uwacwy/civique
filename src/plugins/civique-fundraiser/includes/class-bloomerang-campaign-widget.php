@@ -111,7 +111,7 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 			printf(
 				"<p>%s</p>",
 				esc_html__(
-					"Campaign data is currently unavailable. Please try again later.",
+					"Campaign data is currently unavailable. Please check again later.",
 					"civique-fundraiser",
 				),
 			);
@@ -161,15 +161,15 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 		);
 
 		$title_for_cta = trim(wp_strip_all_tags($title));
-		$cta_text =
+		$cta_template =
 			$custom_cta !== ""
-			? $custom_cta
-			: ($title_for_cta !== ""
-				? sprintf(
-					esc_html__("Donate to %s", "civique-fundraiser"),
-					$title_for_cta,
-				)
-				: esc_html__("Donate", "civique-fundraiser"));
+				? $custom_cta
+				: CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_CTA_TEXT;
+		$cta_text =
+			$title_for_cta === "" &&
+			$cta_template === CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_CTA_TEXT
+				? __("Donate", "civique-fundraiser")
+				: sprintf($cta_template, $title_for_cta);
 
 		if (!empty($donate_link)) {
 			printf(

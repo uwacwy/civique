@@ -21,7 +21,19 @@ Download the zips from the [GitHub releases](https://github.com/uwacwy/civique/r
 
 Both packages update automatically from GitHub Releases through the normal WordPress update screens.
 
+In the Bloomerang widget’s **Call to Action Text**, `%s` (or `%1$s`) inserts the widget title. Plain text works without a placeholder.
+
+The **Right Sidebar** supports both classic and block widgets. A standalone Heading block or the first Heading in a top-level Group uses the classic widget title styling without changing the heading level chosen in the editor.
+
 ## Development
+
+The Civique Header and Non-Profit Customizer controls override the theme’s header colors, logo, and donation-button color. Clearing a color or the logo restores the bundled default. Leave the donation URL blank to hide the donation button.
+
+Use **Additional CSS** to override Sass-backed design tokens at runtime, for example `:root { --civique-border-color: #ddd; --civique-header-height: 90px; }`. Shared token defaults are in `src/themes/civique/css/civique-variables.scss`; derived color states have their own tokens. Media-query breakpoints and generated grid columns remain compile-time settings.
+
+Under **Appearance → Customize → Civique Colors**, the primary color controls links, standard buttons, and the header background by default. Override any of them independently, or clear its color to follow the primary color again. Standard buttons use contrasting black or white text for Customizer colors. The header donation button still has its own color setting.
+
+Pagination links, the comment submit button, `.btn` controls, and default WordPress Button blocks share the button palette. Additional CSS can override it with tokens such as `--civique-link-color`, `--civique-button-background`, `--civique-button-foreground`, and `--civique-button-hover`. Scope button tokens to `.pagination` to change only pagination.
 
 Install dependencies once:
 
@@ -64,7 +76,7 @@ The first run will download the images and initialize the database. Then visit h
 - Username: wordpress
 - Password: wordpress
 
-Any changes you make in `src/themes/civique` and `src/plugins/civique-fundraiser` reflect immediately inside the container at `wp-content/themes/civique` and `wp-content/plugins/civique-fundraiser`. Run `npm run watch` to compile the stylesheets in place. The source packages carry their release versions, so a dev site may offer an update once a newer release exists. Stop the stack with docker compose down. Database content persists between runs in the db-data volume.
+The WordPress and WP-CLI containers share the same mounts. Changes in `src/themes/civique` and `src/plugins/civique-fundraiser` reflect immediately in both containers at `wp-content/themes/civique` and `wp-content/plugins/civique-fundraiser`. Use `docker compose run --rm cli plugin list` to check plugin status. Run `npm run watch` to compile the stylesheets in place. The source packages carry their release versions, so a dev site may offer an update once a newer release exists. Stop the stack with docker compose down. Database content persists between runs in the db-data volume.
 
 ## Build & Release
 

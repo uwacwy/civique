@@ -146,6 +146,18 @@ if (!function_exists("civique_navigation_menus")):
 	add_action("init", "civique_navigation_menus");
 endif;
 
+if (!function_exists("civique_page_menu_items")):
+	function civique_page_menu_items($args)
+	{
+		return wp_list_pages([
+			"title_li" => "",
+			"sort_column" => "menu_order, post_title",
+			"depth" => $args["depth"],
+			"echo" => $args["echo"],
+		]);
+	}
+endif;
+
 if (!function_exists("civique_enqueue_js_css")):
 	function civique_enqueue_js_css()
 	{

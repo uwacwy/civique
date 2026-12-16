@@ -3,3 +3,136 @@
 //	--
 //	styles form elements
 //
+
+@use "sass:color";
+@use "./civique-variables" as *;
+@use "./theme-tools" as *;
+
+@mixin button-palette(
+	$hover: var(
+			--civique-blue-light-10,
+			#{lighten-color($civique-blue-default, 10%)}
+		),
+	$active: $hover
+) {
+	color: var(
+		--civique-button-foreground,
+		var(--civique-palette-button-text, #fff)
+	);
+	background-color: var(--civique-button-background, #{$civique-blue});
+
+	&:hover,
+	&:focus-visible {
+		color: var(
+			--civique-button-hover-foreground,
+			var(
+				--civique-button-foreground,
+				var(--civique-palette-button-hover-text, #fff)
+			)
+		);
+		background-color: var(
+			--civique-button-hover,
+			var(--civique-palette-button-hover, #{$hover})
+		);
+	}
+
+	&:active {
+		color: var(
+			--civique-button-active-foreground,
+			var(
+				--civique-button-foreground,
+				var(--civique-palette-button-active-text, #fff)
+			)
+		);
+		background-color: var(
+			--civique-button-active,
+			var(--civique-palette-button-active, #{$active})
+		);
+	}
+}
+
+.wp-block-button:not(.is-style-outline)
+	> .wp-block-button__link:not(.has-background, .has-text-color) {
+	@include button-palette;
+}
+
+.btn {
+	$hover: color.scale($civique-blue-default, $lightness: 5%);
+	$active: color.scale($civique-blue-default, $lightness: -5%);
+
+	display: inline-block;
+	padding: var(--civique-button-padding, 0.6em 1.5em);
+	margin-bottom: 0;
+	font-weight: $font-weight-semibold;
+	line-height: 1.4;
+	text-align: center;
+	white-space: nowrap;
+	vertical-align: middle;
+	cursor: pointer;
+	user-select: none;
+	border: 1px solid
+		var(
+			--civique-button-border,
+			var(
+				--civique-palette-button-border,
+				#{color.scale($civique-blue-default, $lightness: -10%)}
+			)
+		);
+	border-radius: var(--civique-button-radius, 4px);
+	text-decoration: none;
+	transition:
+		background-color 0.2s ease-in-out,
+		border-color 0.2s ease-in-out,
+		color 0.2s ease-in-out;
+	@include button-palette($hover, $active);
+
+	&:hover,
+	&:focus-visible {
+		border-color: var(
+			--civique-button-hover,
+			var(--civique-palette-button-hover, #{$hover})
+		);
+		text-decoration: none;
+	}
+
+	&:active {
+		border-color: var(
+			--civique-button-active,
+			var(--civique-palette-button-active, #{$active})
+		);
+	}
+}
+
+.btn[disabled],
+fieldset[disabled] .btn {
+	pointer-events: none;
+	opacity: var(--civique-button-disabled-opacity, 0.65);
+}
+
+.btn.btn-donate {
+	$donate: #ed2024;
+	$hover: var(
+		--civique-grid-donate-hover,
+		#{color.scale($donate, $lightness: 5%)}
+	);
+
+	background-color: var(
+		--civique-grid-donate-background,
+		var(--civique-donate-button-color, #{$donate})
+	);
+	color: var(--civique-button-foreground, #fff);
+	border-color: var(
+		--civique-grid-donate-border,
+		#{color.scale($donate, $lightness: -10%)}
+	);
+
+	&:hover,
+	&:focus-visible {
+		background-color: $hover;
+		border-color: $hover;
+		color: var(
+			--civique-button-hover-foreground,
+			var(--civique-button-foreground, #fff)
+		);
+	}
+}

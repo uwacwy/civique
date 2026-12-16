@@ -28,35 +28,40 @@ if (!function_exists("civique_automatic_updates_complete")):
 	add_action("after_switch_theme", "civique_automatic_updates_complete");
 endif;
 
+function civique_design_defaults()
+{
+	return [
+		"primary_color" => "#3d5ba9",
+		"logo" => get_theme_file_uri("css/img/brand_logo.png"),
+		"donate_color" => "#d0b87b",
+	];
+}
+
+function civique_customizer_color($value)
+{
+	$value = is_string($value) ? trim($value) : "";
+	return $value === "" ? "" : sanitize_hex_color("#" . ltrim($value, "#"));
+}
+
+function civique_customizer_url($value)
+{
+	return is_string($value) ? esc_url_raw(trim($value), ["http", "https"]) : "";
+}
+
+function civique_header_logo_url()
+{
+	return civique_customizer_url(civique_get_theme_mod("header", "logo")) ?:
+		civique_design_defaults()["logo"];
+}
+
 if (!function_exists("civique_custom_css")):
 	function civique_custom_css()
 	{
-		$normalize_hex = static function ($value, $fallback) {
-			$value = is_string($value) ? trim($value) : "";
-			if ($value === "") {
-				return strtoupper($fallback);
-			}
-			if ($value[0] !== "#") {
-				$value = "#" . $value;
-			}
-			if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $value) !== 1) {
-				return strtoupper($fallback);
-			}
-			if (strlen($value) === 4) {
-				$value =
-					"#" .
-					$value[1] .
-					$value[1] .
-					$value[2] .
-					$value[2] .
-					$value[3] .
-					$value[3];
-			}
-			return strtoupper($value);
-		};
-
 		$hex_to_rgb = static function (string $hex): array {
 			$hex = ltrim($hex, "#");
+			if (strlen($hex) === 3) {
+				$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+			}
 			return [
 				hexdec(substr($hex, 0, 2)),
 				hexdec(substr($hex, 2, 2)),
@@ -142,157 +147,191 @@ if (!function_exists("civique_custom_css")):
 			return sprintf("rgba(%d, %d, %d, %.2F)", $r, $g, $b, $alpha);
 		};
 
-		$default_header_color = "#2F4784";
-		$default_logo_url =
-			get_stylesheet_directory_uri() . "/css/img/brand_logo.png";
-		$default_donate_color = "#D0B87B";
+		$defaults = civique_design_defaults();
+		$vars = [];
+		$primary = civique_customizer_color(
+			civique_get_theme_mod("colors", "primary"),
+		);
+		$link = civique_customizer_color(civique_get_theme_mod("colors", "link"));
+		$button = civique_customizer_color(
+			civique_get_theme_mod("colors", "button"),
+		);
+		if ($primary && strcasecmp($primary, $defaults["primary_color"]) === 0) {
+			$primary = "";
+		}
+		if ($primary) {
+			$vars["--civique-primary-color"] = $primary;
+		}
+		if ($link) {
+			$vars["--civique-link-color"] = $link;
+		}
+		if ($button) {
+			$vars["--civique-button-background"] = $button;
+		}
 
-		$header_background_color = $normalize_hex(
+		$button_base = $button ?: $primary;
+		if ($button_base) {
+			$foreground = static function ($background) use ($hex_to_rgb) {
+				$channels = array_map(static function ($channel) {
+					$channel /= 255;
+					return $channel <= 0.04045
+						? $channel / 12.92
+						: (($channel + 0.055) / 1.055) ** 2.4;
+				}, $hex_to_rgb($background));
+				$luminance =
+					0.2126 * $channels[0] +
+					0.7152 * $channels[1] +
+					0.0722 * $channels[2];
+				return 1.05 / ($luminance + 0.05) >= ($luminance + 0.05) / 0.05
+					? "#fff"
+					: "#000";
+			};
+			$hover = $adjust_lightness($button_base, 0.1);
+			$active = $adjust_lightness($button_base, -0.1);
+			$vars["--civique-palette-button-text"] = $foreground($button_base);
+			$vars["--civique-palette-button-hover"] = $hover;
+			$vars["--civique-palette-button-hover-text"] = $foreground($hover);
+			$vars["--civique-palette-button-active"] = $active;
+			$vars["--civique-palette-button-active-text"] = $foreground($active);
+			$vars["--civique-palette-button-border"] = $active;
+		}
+
+		$header = civique_customizer_color(
 			civique_get_theme_mod("header", "background_color"),
-			$default_header_color,
 		);
-		$header_logo_url = civique_get_theme_mod("header", "logo");
-		$header_logo_url =
-			$header_logo_url !== "" ? $header_logo_url : $default_logo_url;
-		$header_logo_url = esc_url_raw($header_logo_url);
+		if ($header) {
+			$vars["--civique-header-background-color"] = $header;
+		}
+		$header_base = $header ?: $primary;
+		if ($header_base) {
+			$vars["--civique-header-background-dark-10"] = $adjust_lightness(
+				$header_base,
+				-0.1,
+			);
+			$vars["--civique-header-background-dark-20"] = $adjust_lightness(
+				$header_base,
+				-0.2,
+			);
+			$vars["--civique-header-background-light-10"] = $adjust_lightness(
+				$header_base,
+				0.1,
+			);
+			$vars["--civique-header-background-light-20"] = $adjust_lightness(
+				$header_base,
+				0.2,
+			);
+			$vars["--civique-header-background-transparent-07"] = $with_alpha(
+				$header_base,
+				0.93,
+			);
+		}
 
-		$donate_button_color = $normalize_hex(
+		$donate = civique_customizer_color(
 			civique_get_theme_mod("non_profit", "donate_button_color"),
-			$default_donate_color,
 		);
+		if ($donate && strcasecmp($donate, $defaults["donate_color"]) !== 0) {
+			$vars["--civique-donate-button-color"] = $donate;
+		}
 
-		$default_logo_width = "95px";
-		$default_logo_path = str_replace(
-			WP_CONTENT_URL,
-			WP_CONTENT_DIR,
-			$default_logo_url,
-		);
-		if (
-			strpos($default_logo_path, WP_CONTENT_DIR) === 0 &&
-			file_exists($default_logo_path)
-		) {
-			$default_dimensions = @getimagesize($default_logo_path);
-			if (
-				is_array($default_dimensions) &&
-				isset($default_dimensions[0]) &&
-				$default_dimensions[0] > 0
-			) {
-				$default_logo_width = (int) $default_dimensions[0] . "px";
+		$logo = civique_header_logo_url();
+		if ($logo !== $defaults["logo"]) {
+			$css_url = strtr($logo, [
+				"\\" => "%5C",
+				'"' => "%22",
+				"<" => "%3C",
+				">" => "%3E",
+			]);
+			$vars["--civique-header-logo-image"] = 'url("' . $css_url . '")';
+			$attachment_id = attachment_url_to_postid($logo);
+			$size = $attachment_id
+				? wp_get_attachment_metadata($attachment_id)
+				: false;
+			if (!empty($size["width"]) && !empty($size["height"])) {
+				$width = min(
+					150,
+					$size["width"],
+					(75 * $size["width"]) / $size["height"],
+				);
+				$vars["--civique-header-logo-width"] =
+					max(1, (int) round($width)) . "px";
 			}
 		}
 
-		$logo_width = $default_logo_width;
-		$logo_path = str_replace(
-			WP_CONTENT_URL,
-			WP_CONTENT_DIR,
-			$header_logo_url,
-		);
-		if (strpos($logo_path, WP_CONTENT_DIR) === 0 && file_exists($logo_path)) {
-			$dimensions = @getimagesize($logo_path);
-			if (
-				is_array($dimensions) &&
-				isset($dimensions[0]) &&
-				$dimensions[0] > 0
-			) {
-				$logo_width = (int) $dimensions[0] . "px";
+		if ($vars) {
+			$lines = [];
+			foreach ($vars as $name => $value) {
+				$lines[] = "$name: $value;";
 			}
+			wp_add_inline_style(
+				"civique",
+				":root {\n" . implode("\n", $lines) . "\n}",
+			);
 		}
-
-		$vars = [
-			"--civique-header-background-color" => $header_background_color,
-			"--civique-header-background-dark-10" => $adjust_lightness(
-				$header_background_color,
-				-0.1,
-			),
-			"--civique-header-background-dark-20" => $adjust_lightness(
-				$header_background_color,
-				-0.2,
-			),
-			"--civique-header-background-light-10" => $adjust_lightness(
-				$header_background_color,
-				0.1,
-			),
-			"--civique-header-background-transparent-07" => $with_alpha(
-				$header_background_color,
-				0.93,
-			),
-			"--civique-header-logo-image" =>
-			$header_logo_url !== ""
-				? sprintf("url(%s)", $header_logo_url)
-				: "none",
-			"--civique-header-logo-width" => $logo_width,
-			"--civique-donate-button-color" => $donate_button_color,
-		];
-
-		$default_vars = [
-			"--civique-header-background-color" => strtoupper(
-				$default_header_color,
-			),
-			"--civique-header-background-dark-10" => $adjust_lightness(
-				$default_header_color,
-				-0.1,
-			),
-			"--civique-header-background-dark-20" => $adjust_lightness(
-				$default_header_color,
-				-0.2,
-			),
-			"--civique-header-background-light-10" => $adjust_lightness(
-				$default_header_color,
-				0.1,
-			),
-			"--civique-header-background-transparent-07" => $with_alpha(
-				$default_header_color,
-				0.93,
-			),
-			"--civique-header-logo-image" => sprintf(
-				"url(%s)",
-				esc_url_raw($default_logo_url),
-			),
-			"--civique-header-logo-width" => $default_logo_width,
-			"--civique-donate-button-color" => strtoupper($default_donate_color),
-		];
-
-		$overrides = [];
-		foreach ($vars as $name => $value) {
-			$default_value = $default_vars[$name] ?? null;
-			if ($default_value === null || $value !== $default_value) {
-				$overrides[$name] = $value;
-			}
-		}
-
-		if (empty($overrides)) {
-			return;
-		}
-
-		$lines = [];
-		foreach ($overrides as $name => $value) {
-			$lines[] = sprintf("\t%s: %s;", esc_html($name), esc_html($value));
-		}
-
-		echo "<style>:root {\n" . implode("\n", $lines) . "\n}</style>";
 	}
-	add_action("wp_head", "civique_custom_css", 100);
+	add_action("wp_enqueue_scripts", "civique_custom_css", 20);
 endif;
 
 if (!function_exists("civique_customizer")):
 	function civique_customizer($wp_customize)
 	{
 		$civique_offset = 200;
+		$defaults = civique_design_defaults();
 
 		$sections = [
-			"header" => [
-				"title" => __("Civique Header (colors, logo, etc)", "civique"),
+			"colors" => [
+				"title" => __("Civique Colors", "civique"),
 				"controls" => [
-					"background_color" => [
+					"primary" => [
 						"cls" => WP_Customize_Color_Control::class,
-						"label" => __("Background Color", "civique"),
-						"default" => "#2F4784",
+						"label" => __("Primary Color", "civique"),
+						"default" => $defaults["primary_color"],
+						"sanitize" => "civique_customizer_color",
 					],
+					"link" => [
+						"cls" => WP_Customize_Color_Control::class,
+						"label" => __("Link Color", "civique"),
+						"default" => "",
+						"sanitize" => "civique_customizer_color",
+						"description" => __(
+							"Leave blank to use the primary color. Choose a color that is readable against your page background.",
+							"civique",
+						),
+					],
+					"button" => [
+						"cls" => WP_Customize_Color_Control::class,
+						"label" => __("Button Color", "civique"),
+						"default" => "",
+						"sanitize" => "civique_customizer_color",
+						"description" => __(
+							"Leave blank to use the primary color. Button text automatically switches between black and white for contrast.",
+							"civique",
+						),
+					],
+					"header_background_color" => [
+						"setting_id" => "civique__header__background_color",
+						"cls" => WP_Customize_Color_Control::class,
+						"label" => __("Header Background Color", "civique"),
+						"default" => "",
+						"sanitize" => "civique_customizer_color",
+						"description" => __(
+							"Leave blank to use the primary color.",
+							"civique",
+						),
+					],
+				],
+			],
+			"header" => [
+				"title" => __("Civique Header", "civique"),
+				"controls" => [
 					"logo" => [
 						"cls" => WP_Customize_Image_Control::class,
 						"label" => __("Header Logo", "civique"),
-						"default" =>
-						get_stylesheet_directory_uri() . "/css/img/brand_logo.png",
+						"default" => $defaults["logo"],
+						"sanitize" => "civique_customizer_url",
+						"description" => __(
+							"Clear to restore the bundled logo.",
+							"civique",
+						),
 					],
 					"display_text" => [
 						"cls" => WP_Customize_Control::class,
@@ -308,7 +347,7 @@ if (!function_exists("civique_customizer")):
 					"contact_phone" => [
 						"cls" => WP_Customize_Control::class,
 						"label" => __("Phone Number", "civique"),
-						"default" => "3075551212",
+						"default" => "",
 					],
 				],
 			],
@@ -345,7 +384,7 @@ if (!function_exists("civique_customizer")):
 					"address_1" => [
 						"cls" => WP_Customize_Control::class,
 						"label" => __("Address 1", "civique"),
-						"default" => "Box 350",
+						"default" => "",
 					],
 					"address_2" => [
 						"cls" => WP_Customize_Control::class,
@@ -355,17 +394,17 @@ if (!function_exists("civique_customizer")):
 					"city" => [
 						"cls" => WP_Customize_Control::class,
 						"label" => __("City", "civique"),
-						"default" => "Boston",
+						"default" => "",
 					],
 					"state" => [
 						"cls" => WP_Customize_Control::class,
 						"label" => __("State", "civique"),
-						"default" => "MA",
+						"default" => "",
 					],
 					"postal_code" => [
 						"cls" => WP_Customize_Control::class,
 						"label" => __("Postal Code", "civique"),
-						"default" => "02134",
+						"default" => "",
 					],
 				],
 			],
@@ -376,17 +415,19 @@ if (!function_exists("civique_customizer")):
 					"donate_url" => [
 						"cls" => WP_Customize_Control::class,
 						"label" => __("Donation URL (blank to hide)", "civique"),
-						"default" => "/donate",
+						"default" => "",
+						"sanitize" => "civique_customizer_url",
 					],
 					"donate_button_color" => [
 						"cls" => WP_Customize_Color_Control::class,
 						"label" => __("Donation Button Color", "civique"),
-						"default" => "#d0b87b",
+						"default" => $defaults["donate_color"],
+						"sanitize" => "civique_customizer_color",
 					],
 					"ein" => [
 						"cls" => WP_Customize_Control::class,
 						"label" => __("EIN", "civique"),
-						"default" => "831111111",
+						"default" => "",
 					],
 				],
 			],
@@ -398,11 +439,9 @@ if (!function_exists("civique_customizer")):
 		foreach ($sections as $section_slug => $section) {
 			foreach ($section["controls"] as $setting_slug => $control) {
 				$setting_default = $control["default"];
-				$fully_qualified_setting_slug = implode("__", [
-					"civique",
-					$section_slug,
-					$setting_slug,
-				]);
+				$fully_qualified_setting_slug =
+					$control["setting_id"] ??
+					implode("__", ["civique", $section_slug, $setting_slug]);
 				if (defined("WP_DEBUG") && WP_DEBUG) {
 					error_log(
 						sprintf(
@@ -415,6 +454,8 @@ if (!function_exists("civique_customizer")):
 				$wp_customize->add_setting($fully_qualified_setting_slug, [
 					"default" => $setting_default,
 					"transport" => "refresh",
+					"sanitize_callback" =>
+						$control["sanitize"] ?? "sanitize_text_field",
 				]);
 			}
 		}
@@ -436,11 +477,9 @@ if (!function_exists("civique_customizer")):
 					$control["label"] ??
 					ucfirst(str_replace("_", " ", $setting_slug));
 
-				$fully_qualified_setting_slug = implode("__", [
-					$theme_slug,
-					$section_slug,
-					$setting_slug,
-				]);
+				$fully_qualified_setting_slug =
+					$control["setting_id"] ??
+					implode("__", [$theme_slug, $section_slug, $setting_slug]);
 
 				$fully_qualified_control_slug = implode("__", [
 					$theme_slug,
@@ -452,6 +491,7 @@ if (!function_exists("civique_customizer")):
 				$wp_customize->add_control(
 					new $cls($wp_customize, $fully_qualified_control_slug, [
 						"label" => $label,
+						"description" => $control["description"] ?? "",
 						"section" => $fully_qualified_section_slug,
 						"settings" => $fully_qualified_setting_slug,
 						"priority" => $setting_idx,

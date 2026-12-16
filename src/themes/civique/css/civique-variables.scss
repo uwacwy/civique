@@ -5,34 +5,44 @@
 	defines variables to be used project-wide
 */
 
-@use "./theme-tools" as *;
-
 $omega-compiler-version: "1.0";
-$font-family: "Open Sans", "Helvetica", "Arial", sans-serif;
+$font-family: var(
+	--civique-font-family,
+	"Open Sans",
+	"Helvetica",
+	"Arial",
+	sans-serif
+);
 
-$text-muted: #bbb;
+$text-muted: var(--civique-text-muted, #bbb);
 
-$civique-blue: #3d5ba9;
-$civique-red: #ed2024;
+$civique-blue-default: #3d5ba9;
+$civique-blue: var(
+	--civique-blue,
+	var(--civique-primary-color, #{$civique-blue-default})
+);
+$civique-red: var(--civique-red, #ed2024);
 
 $header-image-width: 75px;
 $header-image-height: 75px;
 
-$font-weight-light: 300;
-$font-weight-normal: 400;
-$font-weight-semibold: 600;
-$font-weight-bold: 700;
+$font-weight-light: var(--civique-font-weight-light, 300);
+$font-weight-normal: var(--civique-font-weight-normal, 400);
+$font-weight-semibold: var(--civique-font-weight-semibold, 600);
+$font-weight-bold: var(--civique-font-weight-bold, 700);
 
 //
-$menu-background-color: darken-color($civique-blue, 10%);
+// Match the default colors registered by the WordPress Customizer.
+$menu-background-color: $civique-blue-default;
+$donate-background-color: #d0b87b;
 
-$header-height: 100px;
+$header-height: var(--civique-header-height, 100px);
 
-$border-color: #eee;
+$border-color: var(--civique-border-color, #eee);
 
-$margin-bottom: 1em;
+$margin-bottom: var(--civique-margin-bottom, 1em);
 
-$shaded: #efefef;
+$shaded: var(--civique-shaded, #efefef);
 
-$z-header: 9999;
-$z-cover-image: $z-header - 1000;
+$z-header: var(--civique-z-header, 9999);
+$z-cover-image: var(--civique-z-cover-image, calc(#{$z-header} - 1000));

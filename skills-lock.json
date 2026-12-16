@@ -28,6 +28,13 @@
       "source": "softaworks/agent-toolkit",
       "sourceType": "github"
     },
+    "design-system-starter": {
+      "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+      "computedHash": "1fe666d588750f487f2d7c41c8f5eac9303c2d0b8fa0bc81ab1e35ddf6f35fce",
+      "skillPath": "skills/design-system-starter/SKILL.md",
+      "source": "softaworks/agent-toolkit",
+      "sourceType": "github"
+    },
     "humanizer": {
       "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
       "computedHash": "9f0b3facf471c3f5ac21e11ef4cd258abe12f484d971e17b5ed922fc18f1a553",

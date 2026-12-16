@@ -18,13 +18,6 @@
 @use "./omega-wordpress";
 
 //
-//	Civique Resources
-//	--
-//	Theme stuff specific to Civique
-//
-@use "./civique-custom-css";
-
-//
 //	Project Resources
 //	--
 //	These resources are specific to Civique
@@ -33,18 +26,8 @@
 @use "./civique-menu";
 
 //
-//	Civique Grid & Buttons
+//	Bootstrap Grid
 //	--
-//	Custom responsive primitives replacing Bootstrap
+//	Use Bootstrap's compiled grid without compiling its legacy Sass.
 //
-@import "../../../../node_modules/bootstrap/scss/functions";
-@import "../../../../node_modules/bootstrap/scss/variables";
-// @import "../../../../node_modules/bootstrap/scss/utilities";
-@import "../../../../node_modules/bootstrap/scss/maps";
-@import "../../../../node_modules/bootstrap/scss/mixins";
-@import "../../../../node_modules/bootstrap/scss/root";
-
-@import "../../../../node_modules/bootstrap/scss/containers";
-@import "../../../../node_modules/bootstrap/scss/grid";
-// @import "../../../../node_modules/bootstrap/scss/type";
-// @import "../../../../node_modules/bootstrap/scss/utilities/api";
+@use "../../../../node_modules/bootstrap/dist/css/bootstrap-grid.css";
