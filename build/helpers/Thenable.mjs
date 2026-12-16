@@ -3,10 +3,11 @@ import { progressTag } from "./Tags.mjs";
 /**
  * @template T
  * @typedef {Object} ThenLogConfig
- * @property {number}               idx       index of the item in the array
- * @property {number}               length    length of the array
- * @property {(item: T) => string}  project   function to project/transform the item
- * @property {(item: T) => boolean} predicate function to filter/log the item
+ * @property {number}               idx         index of the item in the array
+ * @property {number}               length      length of the array
+ * @property {number}               indentLevel indentation level for logging
+ * @property {(item: T) => string}  project     function to project/transform the item
+ * @property {(item: T) => boolean} predicate   function to filter/log the item
  */
 
 /**
@@ -16,9 +17,9 @@ import { progressTag } from "./Tags.mjs";
 export const defaultThenLogConfig = () => ({
 	idx: NaN,
 	length: NaN,
+	indentLevel: 0,
 	project: (i) => i,
-	// eslint-disable-next-line no-unused-vars
-	predicate: (_i) => true,
+	predicate: () => true,
 });
 
 /**
@@ -40,21 +41,20 @@ export const defaultThenLogConfig = () => ({
  * @template T
  * @param {string}           tag
  * @param {ThenLogConfig<T>} [config] optional object containing an optional project and predicate.
- * @return {(item: T) => T} function that logs the item and returns it
+ * @return {(result: T) => T} function that logs the item and returns it
  */
 export const thenLog = (tag, config = {}) => {
-	return (originalItem) => {
-		const { project, predicate, idx, length } = {
-			...defaultThenLogConfig(),
-			...config,
-		};
-
-		if ((predicate && predicate(originalItem)) || !predicate) {
+	const { project, predicate, idx, length, indentLevel } = {
+		...defaultThenLogConfig(),
+		...config,
+	};
+	return (result) => {
+		if ((predicate && predicate(result)) || !predicate) {
 			console.log(
-				` [${progressTag(tag, idx, length)}]`,
-				project ? project(originalItem) : originalItem
+				"  ".repeat(indentLevel) + `[${progressTag(tag, idx, length)}]`,
+				project ? project(result) : result
 			);
 		}
-		return originalItem;
+		return result;
 	};
 };

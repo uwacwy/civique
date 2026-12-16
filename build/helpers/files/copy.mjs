@@ -1,12 +1,19 @@
-import cbfs from "fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { mapLog } from "../Mapable.mjs";
-import { formatPath, prettyPaths, trailingSlashIt } from "../Paths.mjs";
-import { serial, when } from "../Promises.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { formatPath, formatBasename } from "../Paths.mjs";
+import { when } from "../Promises.mjs";
 import { thenLog } from "../Thenable.mjs";
 import { Curries } from "../Urls.mjs";
+import { Arrow, replaceStrings } from "../Strings.mjs";
+import { glob } from "./glob.mjs";
+
+/**
+ * @typedef {Object} CopyFilesConfig
+ * @property {string|string[]} globOrGlobs Glob pattern of files to copy from src to dst
+ * @property {URL}             srcDirUrl   Source directory URL
+ * @property {URL}             dstDirUrl   Destination directory URL
+ */
 
 /**
  * Copy files from src to dst.
@@ -23,114 +30,90 @@ export const copyFiles =
 			urls: {
 				src: srcDirUrl,
 				dst: dstDirUrl,
-				cwd: new URL(trailingSlashIt(process.cwd()), "file://"),
+				cwd: pathToFileURL(process.cwd()),
 			},
 		})
-			.then((ctx) => ({
-				...ctx,
-				relativeToCwd: Curries.relativeToUrl(ctx.urls.cwd),
-			}))
-			.then((ctx) => ({
-				...ctx,
-				absolutePaths: {
-					src: fileURLToPath(ctx.urls.src),
-					dst: fileURLToPath(ctx.urls.dst),
-					cwd: fileURLToPath(ctx.urls.cwd),
-				},
-				relativePaths: {
-					src: ctx.relativeToCwd(ctx.urls.src),
-					dst: ctx.relativeToCwd(ctx.urls.dst),
-				},
-			}))
-			.then(
-				thenLog("copy-files", {
-					project: ({ absolutePaths: { src, dst, cwd } }) =>
-						prettyPaths(`${src} → ${dst}`, [src, dst], cwd),
-				})
-			)
+			.then((ctx) => {
+				const relativeToCwd = Curries.relativeToUrl(ctx.urls.cwd);
+				return {
+					...ctx,
+					relativeToCwd,
+					absolutePaths: {
+						src: fileURLToPath(ctx.urls.src),
+						dst: fileURLToPath(ctx.urls.dst),
+						cwd: fileURLToPath(ctx.urls.cwd),
+					},
+					relativePaths: {
+						src: relativeToCwd(ctx.urls.src),
+						dst: relativeToCwd(ctx.urls.dst),
+					},
+				};
+			})
 			.then((ctx) =>
-				new Promise((resolve, reject) =>
-					cbfs.glob(
-						globOrGlobs,
-						{ cwd: ctx.absolutePaths.src },
-						(err, files) => (err ? reject(err) : resolve(files))
-					)
-				).then((/**@type {string[]} */ files) => ({
+				glob(ctx.globs, { cwd: ctx.absolutePaths.src }).then((files) => ({
 					...ctx,
 					files,
+					longestBasename: Math.max(
+						...files.map((f) => path.basename(f).length)
+					),
+					groupedByDirectory: Object.groupBy(files, (f) =>
+						path.dirname(f)
+					),
 				}))
 			)
-			.then((ctx) => ({
-				...ctx,
-				directories: [
-					...ctx.files.reduce(
-						(
-							/** @type {Set<string>} */ dirSet,
-							/** @type {string} */ filePath
-						) => dirSet.add(path.dirname(filePath)),
-						new Set()
-					),
-				],
+			.then(async (ctx) => {
+				let mkdirSuccesses = 0;
+				const madeDir = ({ dstPath, cwd }) =>
+					thenLog("mkdir", {
+						idx: mkdirSuccesses++,
+						length: Object.keys(ctx.groupedByDirectory).length,
+						indentLevel: 1,
+						project: () => formatPath(dstPath, { cwd }),
+					});
 
-				groupedByDirectory: Object.groupBy(ctx.files, (f) =>
-					path.dirname(f)
-				),
-			}))
-			.then((ctx) =>
-				Promise.resolve(
-					ctx.directories.map((dir) =>
-						fs.mkdir(path.join(ctx.absolutePaths.dst, dir), {
+				for (const [dirRel, files] of Object.entries(
+					ctx.groupedByDirectory
+				)) {
+					let cpSuccesses = 0;
+					const copiedFile = ({ src, dst }) => {
+						const dstBase = path.basename(dst);
+						return thenLog("copy-file", {
+							idx: cpSuccesses++,
+							length: files.length,
+							indentLevel: 2,
+							project: () =>
+								replaceStrings(
+									`${dstBase.padEnd(ctx.longestBasename)}  ${Arrow.Left}  ${src}`,
+									{ find: dstBase, replace: formatBasename(dstBase) },
+									{
+										find: src,
+										replace: formatPath(src, {
+											cwd: ctx.absolutePaths.cwd,
+										}),
+									}
+								),
+						});
+					};
+
+					await fs
+						.mkdir(path.join(ctx.absolutePaths.dst, dirRel), {
 							recursive: true,
 						})
-					)
-				)
-					.then((p) => Promise.all(p))
-					.then((dirs) => ({
-						...ctx,
-						directories: dirs
-							.filter((d) => d !== undefined)
-							.map(
-								mapLog("mkdir", {
-									project: (d) => formatPath(d, ctx.absolutePaths.cwd),
-								})
-							),
-					}))
-			)
-			.then((ctx) =>
-				new Promise((resolve) => {
-					// figure out column width for logging
-					// calculate with unformatted paths
-					// then, use .replace(path, formattedPath) to log
-					// without messing up alignment
-					const joined = ctx.files.map((f) => ({
-						src: path.posix.join(ctx.absolutePaths.src, f),
-						dst: path.posix.join(ctx.absolutePaths.dst, f),
-					}));
-					const columnWidth = Math.max(
-						...joined.map(({ src }) => src.length)
-					);
-
-					return resolve(
-						ctx.files
-							.map((file) => ({
-								srcFilePath: path.join(ctx.absolutePaths.src, file),
-								dstFilePath: path.join(ctx.absolutePaths.dst, file),
-							}))
-							.map(({ srcFilePath, dstFilePath }, idx, all) =>
-								fs.copyFile(srcFilePath, dstFilePath).then(
-									thenLog("copy-files", {
-										idx,
-										length: all.length,
-										project: () =>
-											prettyPaths(
-												`${srcFilePath.padEnd(columnWidth, " ")} → ${dstFilePath}`,
-												[srcFilePath, dstFilePath],
-												ctx.absolutePaths.cwd
-											),
-									})
-								)
-							)
-					);
-				}).then((promises) => serial(promises).then(() => ctx))
-			)
+						.then(
+							madeDir({
+								dstPath: path.join(ctx.absolutePaths.dst, dirRel),
+								cwd: ctx.absolutePaths.cwd,
+							})
+						)
+						.then(async () => {
+							for await (const f of files) {
+								const src = path.join(ctx.absolutePaths.src, f);
+								const dst = path.join(ctx.absolutePaths.dst, f);
+								await fs
+									.copyFile(src, dst)
+									.then(copiedFile({ src, dst }));
+							}
+						});
+				}
+			})
 			.then(() => Promise.resolve());

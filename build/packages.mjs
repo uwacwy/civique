@@ -1,23 +1,7 @@
 // @ts-check
-import fs from "node:fs";
 import pkg from "../package.json" with { type: "json" };
 
 const root = new URL("../", import.meta.url);
-
-/**
- * Reads the "Version:" header from a WordPress plugin file.
- * @param {URL} file plugin main file
- * @return {string} version string
- */
-const readHeaderVersion = (file) => {
-	const match = fs
-		.readFileSync(file, "utf8")
-		.match(/^[ \t/*#@]*Version:[ \t]*(\S+)/im);
-	if (!match) {
-		throw new Error(`No Version header found in ${file.pathname}`);
-	}
-	return match[1];
-};
 
 /**
  * @typedef {Object} PackageConfig

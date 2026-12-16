@@ -44,9 +44,6 @@ if (!class_exists("Civique_Fundraiser_Html")):
 			// replace all '--' with typographic em dash to avoid breaking comment
 			$text = str_replace("--", "—", $text);
 
-			// replace '-->' with '==>' to avoid breaking comment
-			$text = str_replace("-->", "==>", $text);
-
 			return sprintf($template, $text);
 		}
 	}
@@ -58,7 +55,11 @@ if (!function_exists("civique_fundraiser_labeled_text_field")):
 		return Civique_Fundraiser_Html::tag(
 			"p",
 			[],
-			Civique_Fundraiser_Html::tag("label", ["for" => $id], esc_html($label)) .
+			Civique_Fundraiser_Html::tag(
+				"label",
+				["for" => $id],
+				esc_html($label),
+			) .
 				Civique_Fundraiser_Html::tag("input", [
 					"class" => "widefat",
 					"id" => $id,

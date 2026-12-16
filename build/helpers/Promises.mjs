@@ -3,11 +3,21 @@
 import chalk from "chalk";
 
 /**
+ * @typedef {Object} WhenBackpackNoContext
+ * @property { (msg: string) => () => Promise<void>} fn wrapped `when` callback
+ */
+
+/**
+ * @template T
+ * @typedef {Object} WhenBackpackWithContext
+ * @property { (msg: string, ctx: T) => () => Promise<T>} fn wrapped `when` callback
+ */
+
+/**
  * @overload
  * @param {string} message string to log
  * @return {Promise<void>} promise that resolves after logging message
  */
-
 /**
  * @template T
  * @overload
@@ -15,39 +25,36 @@ import chalk from "chalk";
  * @param {T}      ctx     context object to pass through
  * @return {Promise<T>} promise that resolves to ctx after logging message
  */
-
 /**
- * @typedef {Object} WhenFn
- * @template T
- * @property {function(string, T):  Promise<T>} fn
+ * @param {string}  message
+ * @param {unknown} [ctx]
  */
-
-/**
- * @template {Record<string, unknown> } T
- * @param {string} message string to log
- * @param {T}      [ctx]   context object to pass through
- * @return {Promise<void | T>} promise that resolves to ctx after logging message
- */
-export const whenImpl = (message, ctx) =>
-	Promise.resolve(chalk.bold.whiteBright(message))
-		.then(console.log)
+export function whenImpl(message, ctx) {
+	return Promise.resolve(chalk.bold.whiteBright(message))
+		.then(console.log, console.error)
 		.then(() => ctx);
+}
 
 /**
- * @typedef {Object} WhenBackpack
- * @property {function(string, any): function(): Promise<any>} fn
+ * @template T
+ * @typedef {WhenBackpackNoContext|WhenBackpackWithContext<T>} WhenBackpack
  */
+
+/**
+ * @template T
+ * @param {string} msg
+ * @param {T}      ctx
+ * @return {() => Promise<T>} wrapped callback
+ */
+function whenFn(msg, ctx) {
+	return () => whenImpl(msg, ctx);
+}
 
 /**
  * Returns a function that logs and passes context through
  */
 export const when = Object.assign(whenImpl, {
-	/**
-	 * @template T
-	 * @param {string} msg
-	 * @return {(ctx?: T) => Promise<T|undefined>}
-	 */
-	fn: (msg) => (ctx) => whenImpl(msg, ctx),
+	fn: whenFn,
 });
 
 /**

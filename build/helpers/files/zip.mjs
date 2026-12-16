@@ -57,6 +57,7 @@ export const zipFiles =
 				return archive.finalize();
 			}).then(
 				thenLog("zip", {
+					indentLevel: 1,
 					project: () => ctx.pretty.zip,
 				})
 			)

@@ -8,6 +8,12 @@ const formatters = [
 	chalk.magenta,
 	chalk.cyan,
 
+	chalk.greenBright,
+	chalk.yellowBright,
+	chalk.blueBright,
+	chalk.magentaBright,
+	chalk.cyanBright,
+
 	// black on <color>
 	// chalk.bgRed.black,
 

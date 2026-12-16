@@ -14,7 +14,7 @@ import { formatPath } from "./Paths.mjs";
 export const buildWordPressHeader = (record) => {
 	const longestKey = Math.max(...Object.keys(record).map((k) => k.length));
 	return [
-		"/*",
+		"/**",
 		...Object.keys(record).map((k) =>
 			" * ".concat(`${k}:`.padEnd(longestKey + 1), ` ${record[k]}`)
 		),

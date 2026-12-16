@@ -24,6 +24,7 @@ export const printEsbuildResult =
 		// console.log(result);
 		Object.entries(result.metafile.outputs).map(
 			mapLog(tag, {
+				indentLevel: 1,
 				project: ([outfile, info]) =>
 					`${formatPath(outfile)} (${info.bytes.toLocaleString()} bytes)`,
 			})

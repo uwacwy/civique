@@ -29,6 +29,7 @@ export const mkdir =
 				clean
 					? fs.rm(ctx.path, { recursive: true, force: true }).then(
 							thenLog("clean", {
+								indentLevel: 1,
 								project: () =>
 									`Cleaned output directory: ${ctx.pretty}`,
 							})

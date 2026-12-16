@@ -14,23 +14,27 @@ const compat = new FlatCompat({
 
 export default [
 	{
-		ignores: [
-			"node_modules/**",
-			"vendor/**",
-			"dist/**",
-			"src/**/*.min.css",
-		],
+		plugins: {
+			prettier,
+		},
+	},
+	{
+		ignores: ["node_modules/**", "vendor/**", "dist/**", "src/**/*.min.css"],
 	},
 	js.configs.recommended,
 	...compat.extends("plugin:@wordpress/eslint-plugin/recommended"),
 	{
 		files: ["*.mjs", "build/**/*.mjs"],
+		languageOptions: {
+			sourceType: "module",
+			globals: { ...globals.node },
+		},
 		rules: {
 			"no-console": ["off"],
 		},
 	},
 	{
-		files: ["src/**/*.js", "src/**/*.ts", "build/**/*.mjs"],
+		files: ["src/**/*.js", "src/**/*.ts"],
 		languageOptions: {
 			sourceType: "module",
 			globals: {
@@ -39,21 +43,8 @@ export default [
 				wp: "readonly",
 			},
 		},
-		plugins: {
-			prettier,
-		},
+
 		rules: {
-			// ...(configPrettier.rules ?? {}),
-			// "max-len": [
-			// 	"warn",
-			// 	{
-			// 		code: 100,
-			// 		ignoreComments: true,
-			// 		ignoreUrls: true,
-			// 		ignoreStrings: true,
-			// 		ignoreTemplateLiterals: true,
-			// 	},
-			// ],
 			"prettier/prettier": ["warn"],
 		},
 	},

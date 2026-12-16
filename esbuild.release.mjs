@@ -97,26 +97,31 @@ const buildPackage = (p) => {
 		)
 		.then(
 			replaceInFile(
-				new URL(
-					isTheme ? "./style.css" : "./civique-fundraiser.php",
-					dstDirUrl
-				),
+				{
+					message: `Writing ${p.kind} header to {path}`,
+					fileUrl: new URL(
+						isTheme ? "./style.css" : "./civique-fundraiser.php",
+						dstDirUrl
+					),
+				},
 				{
 					find: stubHeaders.theme,
 					replace: buildWordPressHeader({
-						...commonHeader,
 						"Theme Name": "Civique",
 						"Theme URI": pkg.repository,
 						"Text Domain": "civique",
+						...commonHeader,
 					}),
 				},
 				{
 					find: stubHeaders.plugin,
 					replace: buildWordPressHeader({
-						...commonHeader,
 						"Plugin Name": "Civique Fundraiser",
 						"Plugin URI": pkg.repository,
 						"Text Domain": "civique-fundraiser",
+						...commonHeader,
+						"Description":
+							"Civique Fundraiser provide widgets to help you show non-profit campaign progress.",
 					}),
 				}
 			)
@@ -130,6 +135,7 @@ const buildPackage = (p) => {
 		.then((artifact) =>
 			when(`Built '${p.slug}' ${p.kind}.`, { artifact }).then(
 				thenLog("artifact", {
+					indentLevel: 1,
 					project: (a) => a.artifact,
 				})
 			)

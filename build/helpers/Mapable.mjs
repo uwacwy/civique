@@ -3,8 +3,9 @@ import { progressTag } from "./Tags.mjs";
 /**
  * @template T
  * @typedef {Object} MapLogConfig
- * @property {(item: T, idx?: number, arr?: T[]) => any}     [project]   function to project/transform each item
- * @property {(item: T, idx?: number, arr?: T[]) => boolean} [predicate] function to filter/log each item
+ * @property {number}                                        [indentLevel] indentation level for logs
+ * @property {(item: T, idx?: number, arr?: T[]) => any}     [project]     function to project/transform each item
+ * @property {(item: T, idx?: number, arr?: T[]) => boolean} [predicate]   function to filter/log each item
  */
 
 /**
@@ -14,6 +15,7 @@ import { progressTag } from "./Tags.mjs";
 export const defaultMapLogConfig = {
 	project: (i) => i,
 	predicate: () => true,
+	indentLevel: 0,
 };
 
 /**
@@ -46,7 +48,11 @@ export const mapLog =
 		};
 		const projectedItem = project(originalItem);
 		if (predicate(originalItem, idx, arr)) {
-			console.log(` [${progressTag(tag, idx, arr.length)}]`, projectedItem);
+			console.log(
+				"  ".repeat(config.indentLevel) +
+					`[${progressTag(tag, idx, arr.length)}]`,
+				projectedItem
+			);
 		}
 		return originalItem;
 	};
