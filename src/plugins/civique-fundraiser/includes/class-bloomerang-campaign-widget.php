@@ -92,8 +92,8 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 
 		$cache_length =
 			$cache_length > 0
-			? $cache_length
-			: CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_CACHE_LENGTH;
+				? $cache_length
+				: CIVIQUE__BLOOMERANG_WIDGET__DEFAULT_CACHE_LENGTH;
 
 		echo $args["before_widget"];
 
@@ -154,7 +154,10 @@ class Civique_Bloomerang_Campaign_Widget extends WP_Widget
 		printf(
 			"<p>%s</p>",
 			sprintf(
-				esc_html__('Currently raised %1$s of %2$s goal', "civique-fundraiser"),
+				esc_html__(
+					'Currently raised %1$s of %2$s goal',
+					"civique-fundraiser",
+				),
 				'<strong>$' . number_format($progress, 0) . "</strong>",
 				'$' . number_format($goal, 0),
 			),

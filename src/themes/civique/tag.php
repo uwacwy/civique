@@ -8,7 +8,7 @@
 					<small>Tag</small><br>
 					<?php single_cat_title(); ?>
 				</h2>
-				<?php get_template_part('loop'); ?>
+				<?php get_template_part("loop"); ?>
 			</div>
 			<div class="col-md-4">
 

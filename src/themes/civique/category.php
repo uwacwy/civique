@@ -8,11 +8,11 @@
 					<small>Category</small><br>
 					<?php single_cat_title(); ?>
 				</h2>
-				<?php get_template_part('loop'); ?>
+				<?php get_template_part("loop"); ?>
 			</div>
 			<div class="col-md-4">
 				<ul class="sidebar">
-					<?php dynamic_sidebar('right-sidebar'); ?>
+					<?php dynamic_sidebar("right-sidebar"); ?>
 				</ul>
 			</div>
 		</div>

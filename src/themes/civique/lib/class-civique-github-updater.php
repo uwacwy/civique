@@ -65,7 +65,12 @@ if (!class_exists("Civique_GitHub_Updater_V1")):
 				add_filter("themes_api", [$this, "themes_api"], 10, 3);
 			}
 
-			add_filter("upgrader_source_selection", [$this, "fix_source_dir"], 10, 4);
+			add_filter(
+				"upgrader_source_selection",
+				[$this, "fix_source_dir"],
+				10,
+				4,
+			);
 			add_filter("http_request_args", [$this, "http_request_args"], 10, 2);
 			add_action("upgrader_process_complete", [$this, "clear_cache"]);
 		}
@@ -88,7 +93,12 @@ if (!class_exists("Civique_GitHub_Updater_V1")):
 			foreach ($prefixes as $prefix) {
 				if (strpos($tag, $prefix) === 0) {
 					$version = substr($tag, strlen($prefix));
-					if (preg_match('/^\d+(\.\d+)*([-+.][0-9A-Za-z.\-+]+)?$/', $version)) {
+					if (
+						preg_match(
+							'/^\d+(\.\d+)*([-+.][0-9A-Za-z.\-+]+)?$/',
+							$version,
+						)
+					) {
 						return $version;
 					}
 				}
@@ -121,7 +131,7 @@ if (!class_exists("Civique_GitHub_Updater_V1")):
 			array $releases,
 			$slug,
 			$allow_prerelease,
-			$legacy_prefix = ""
+			$legacy_prefix = "",
 		) {
 			$best = null;
 
@@ -220,7 +230,11 @@ if (!class_exists("Civique_GitHub_Updater_V1")):
 				return $result;
 			}
 
-			$data = get_plugin_data(WP_PLUGIN_DIR . "/" . $this->basename, false, false);
+			$data = get_plugin_data(
+				WP_PLUGIN_DIR . "/" . $this->basename,
+				false,
+				false,
+			);
 			$release = $this->get_release($data["Version"] ?? "");
 			if (!$release) {
 				return $result;
@@ -296,12 +310,19 @@ if (!class_exists("Civique_GitHub_Updater_V1")):
 		 * Makes sure the extracted package folder matches the slug, so the
 		 * update replaces the installed copy instead of adding a new one.
 		 */
-		public function fix_source_dir($source, $remote_source, $upgrader, $hook_extra)
-		{
+		public function fix_source_dir(
+			$source,
+			$remote_source,
+			$upgrader,
+			$hook_extra,
+		) {
 			global $wp_filesystem;
 
 			$key = $this->type === "plugin" ? "plugin" : "theme";
-			if (empty($hook_extra[$key]) || $hook_extra[$key] !== $this->basename) {
+			if (
+				empty($hook_extra[$key]) ||
+				$hook_extra[$key] !== $this->basename
+			) {
 				return $source;
 			}
 
@@ -380,7 +401,10 @@ if (!class_exists("Civique_GitHub_Updater_V1")):
 
 		private function allow_prerelease($current_version)
 		{
-			if (defined("CIVIQUE_GITHUB_PRERELEASES") && CIVIQUE_GITHUB_PRERELEASES) {
+			if (
+				defined("CIVIQUE_GITHUB_PRERELEASES") &&
+				CIVIQUE_GITHUB_PRERELEASES
+			) {
 				return true;
 			}
 
@@ -426,7 +450,11 @@ if (!class_exists("Civique_GitHub_Updater_V1")):
 		private function fetch_releases()
 		{
 			$response = wp_remote_get(
-				sprintf("%s/%s/releases?per_page=50", self::API_BASE, $this->repository),
+				sprintf(
+					"%s/%s/releases?per_page=50",
+					self::API_BASE,
+					$this->repository,
+				),
 				[
 					"timeout" => 10,
 					"headers" => [

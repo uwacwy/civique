@@ -10,7 +10,11 @@ function check($label, $actual, $expected)
 	global $failures;
 	if ($actual !== $expected) {
 		$failures++;
-		echo "FAIL {$label}\n  expected: " . var_export($expected, true) . "\n  actual:   " . var_export($actual, true) . "\n";
+		echo "FAIL {$label}\n  expected: " .
+			var_export($expected, true) .
+			"\n  actual:   " .
+			var_export($actual, true) .
+			"\n";
 	} else {
 		echo "ok   {$label}\n";
 	}
@@ -31,17 +35,41 @@ function release($tag, $assets, $extra = [])
 
 // tags only belong to their own package
 check("theme tag", $U::version_from_tag("civique-v1.2.0", "civique"), "1.2.0");
-check("plugin tag", $U::version_from_tag("civique-fundraiser-v1.0.0", "civique-fundraiser"), "1.0.0");
-check("theme ignores plugin tag", $U::version_from_tag("civique-fundraiser-v1.0.0", "civique"), "");
-check("plugin ignores theme tag", $U::version_from_tag("civique-v1.2.0", "civique-fundraiser"), "");
-check("prerelease tag", $U::version_from_tag("civique-v1.0.0-beta.13", "civique"), "1.0.0-beta.13");
-check("legacy tag", $U::version_from_tag("v1.0.0-beta.13", "civique", "v"), "1.0.0-beta.13");
+check(
+	"plugin tag",
+	$U::version_from_tag("civique-fundraiser-v1.0.0", "civique-fundraiser"),
+	"1.0.0",
+);
+check(
+	"theme ignores plugin tag",
+	$U::version_from_tag("civique-fundraiser-v1.0.0", "civique"),
+	"",
+);
+check(
+	"plugin ignores theme tag",
+	$U::version_from_tag("civique-v1.2.0", "civique-fundraiser"),
+	"",
+);
+check(
+	"prerelease tag",
+	$U::version_from_tag("civique-v1.0.0-beta.13", "civique"),
+	"1.0.0-beta.13",
+);
+check(
+	"legacy tag",
+	$U::version_from_tag("v1.0.0-beta.13", "civique", "v"),
+	"1.0.0-beta.13",
+);
 check("legacy tag disabled", $U::version_from_tag("v1.0.0", "civique"), "");
 check("garbage tag", $U::version_from_tag("civique-vnext", "civique"), "");
 
 // asset names cannot overlap between packages
 $both = release("civique-v2.0.0", ["civique-fundraiser-2.0.0.zip"]);
-check("theme does not pick plugin asset", $U::select_release([$both], "civique", false), null);
+check(
+	"theme does not pick plugin asset",
+	$U::select_release([$both], "civique", false),
+	null,
+);
 
 $releases = [
 	release("civique-v1.0.0", ["civique-1.0.0.zip"]),
@@ -63,8 +91,23 @@ check("prerelease channel", $best["_version"] ?? null, "2.1.0");
 $best = $U::select_release($releases, "civique-fundraiser", false);
 check("plugin picks own release", $best["_version"] ?? null, "3.0.0");
 
-$best = $U::select_release([release("v1.0.0-beta.13", ["civique-1.0.0-beta.13.zip"], ["prerelease" => true])], "civique", true, "v");
-check("legacy release still updatable", $best["_version"] ?? null, "1.0.0-beta.13");
+$best = $U::select_release(
+	[
+		release(
+			"v1.0.0-beta.13",
+			["civique-1.0.0-beta.13.zip"],
+			["prerelease" => true],
+		),
+	],
+	"civique",
+	true,
+	"v",
+);
+check(
+	"legacy release still updatable",
+	$best["_version"] ?? null,
+	"1.0.0-beta.13",
+);
 
 check("beta < stable", version_compare("1.0.0-beta.13", "1.0.0", "<"), true);
 

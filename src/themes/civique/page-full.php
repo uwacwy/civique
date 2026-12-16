@@ -9,11 +9,15 @@ get_header(); ?>
 	<div class="container">
 		<div class="row">
 			<div class="col-md-12">
-				<?php if( have_posts() ) : the_post();?>
-					<?php get_template_part('content', 'page'); ?>
-				<?php else: ?>
-					<?php get_template_part('content', 'none'); ?>
-				<?php endif; ?>
+				<?php if (have_posts()):
+    	the_post(); ?>
+					<?php get_template_part("content", "page"); ?>
+				<?php
+    else:
+    	 ?>
+					<?php get_template_part("content", "none"); ?>
+				<?php
+    endif; ?>
 			</div>
 		</div>
 	</div>

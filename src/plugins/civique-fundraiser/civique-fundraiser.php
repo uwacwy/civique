@@ -34,7 +34,9 @@ add_action("wp_enqueue_scripts", function () {
 	$widgets = ["civique_fundraiser", "civique_bloomerang_campaign"];
 	foreach ($widgets as $id_base) {
 		if (is_active_widget(false, false, $id_base, true)) {
-			$data = get_file_data(CIVIQUE_FUNDRAISER_FILE, ["Version" => "Version"]);
+			$data = get_file_data(CIVIQUE_FUNDRAISER_FILE, [
+				"Version" => "Version",
+			]);
 			wp_enqueue_style(
 				"civique-fundraiser",
 				plugins_url("fundraiser.css", CIVIQUE_FUNDRAISER_FILE),

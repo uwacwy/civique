@@ -32,7 +32,9 @@ bloginfo("name");
 		</button>
 		<section class="brand">
 			<h1><a href="<?php bloginfo("url"); ?>"><?php
-$header_display_text = trim((string) civique_get_theme_mod("header", "display_text"));
+$header_display_text = trim(
+	(string) civique_get_theme_mod("header", "display_text"),
+);
 if ($header_display_text === "") {
 	bloginfo("name");
 } else {
@@ -41,20 +43,25 @@ if ($header_display_text === "") {
 ?></a></h1>
 		</section>
 
-		<nav class="menu" data-submenu-label="<?php echo esc_attr__('Toggle submenu for %s', 'civique'); ?>">
+		<nav class="menu" data-submenu-label="<?php echo esc_attr__(
+  	"Toggle submenu for %s",
+  	"civique",
+  ); ?>">
 			<ul>
 				<li class="icon-home hide-lg"><a href="<?php bloginfo("url"); ?>">Home</a></li>
 				<?php wp_nav_menu([
-					"theme_location" => "main-menu",
-					"container" => false,
-					"items_wrap" => '%3$s',
-					"fallback_cb" => "civique_page_menu_items",
-				]); ?>
+    	"theme_location" => "main-menu",
+    	"container" => false,
+    	"items_wrap" => '%3$s',
+    	"fallback_cb" => "civique_page_menu_items",
+    ]); ?>
 			</ul>
 		</nav>
 
 		<?php
-  $donate = esc_url(civique_customizer_url(civique_get_theme_mod("non_profit", "donate_url")));
+  $donate = esc_url(
+  	civique_customizer_url(civique_get_theme_mod("non_profit", "donate_url")),
+  );
   if (!empty($donate)): ?>
 			<nav class="right menu">
 				<ul>

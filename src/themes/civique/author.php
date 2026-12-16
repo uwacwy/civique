@@ -5,9 +5,7 @@
 //	Displays a single author's archive
 //
 
-    $author_obj = $wp_query->get_queried_object();
-
-?>
+$author_obj = $wp_query->get_queried_object(); ?>
 <?php get_header(); ?>
 
 <section class="stripe stripe-content padded">
@@ -18,11 +16,11 @@
 					<small>Author</small><br>
 					<?php echo h($author_obj->nickname); ?>
 				</h2>
-				<?php get_template_part('loop'); ?>
+				<?php get_template_part("loop"); ?>
 			</div>
 			<div class="col-md-4">
 				<ul class="sidebar">
-					<?php dynamic_sidebar('right-sidebar'); ?>
+					<?php dynamic_sidebar("right-sidebar"); ?>
 				</ul>
 			</div>
 		</div>

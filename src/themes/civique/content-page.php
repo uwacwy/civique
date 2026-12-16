@@ -16,5 +16,5 @@
 
 	<hr>
 
-	<?php get_template_part('post', 'meta'); ?>
+	<?php get_template_part("post", "meta"); ?>
 </article>

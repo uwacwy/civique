@@ -100,38 +100,38 @@ class Civique_Fundraiser_Widget extends WP_Widget
 		if (!isset($donate_link)) {
 			$donate_link = "/donate";
 		}
-?>
+		?>
 		<p>
 			<label for="<?php echo $this->get_field_id(
-							"title",
-						); ?>"><?php _e("Title:"); ?></label>
+   	"title",
+   ); ?>"><?php _e("Title:"); ?></label>
 			<input class="widefat" id="<?php echo $this->get_field_id(
-											"title",
-										); ?>" name="<?php echo $this->get_field_name("title"); ?>" type="text" value="<?php echo esc_attr($title); ?>">
+   	"title",
+   ); ?>" name="<?php echo $this->get_field_name("title"); ?>" type="text" value="<?php echo esc_attr($title); ?>">
 		</p>
 		<p>
 			<label for="<?php echo $this->get_field_id(
-							"goal",
-						); ?>"><?php _e("Goal:"); ?></label>
+   	"goal",
+   ); ?>"><?php _e("Goal:"); ?></label>
 			<input class="widefat" id="<?php echo $this->get_field_id(
-											"goal",
-										); ?>" name="<?php echo $this->get_field_name("goal"); ?>" type="text" value="<?php echo esc_attr($goal); ?>">
+   	"goal",
+   ); ?>" name="<?php echo $this->get_field_name("goal"); ?>" type="text" value="<?php echo esc_attr($goal); ?>">
 		</p>
 		<p>
 			<label for="<?php echo $this->get_field_id(
-							"progress",
-						); ?>"><?php _e("Progress:"); ?></label>
+   	"progress",
+   ); ?>"><?php _e("Progress:"); ?></label>
 			<input class="widefat" id="<?php echo $this->get_field_id(
-											"progress",
-										); ?>" name="<?php echo $this->get_field_name("progress"); ?>" type="text" value="<?php echo esc_attr($progress); ?>">
+   	"progress",
+   ); ?>" name="<?php echo $this->get_field_name("progress"); ?>" type="text" value="<?php echo esc_attr($progress); ?>">
 		</p>
 		<p>
 			<label for="<?php echo $this->get_field_id(
-							"donate_link",
-						); ?>"><?php _e("Link to Donate:"); ?></label>
+   	"donate_link",
+   ); ?>"><?php _e("Link to Donate:"); ?></label>
 			<input class="widefat" id="<?php echo $this->get_field_id(
-											"donate_link",
-										); ?>" name="<?php echo $this->get_field_name("donate_link"); ?>" type="text" value="<?php echo esc_attr($donate_link); ?>">
+   	"donate_link",
+   ); ?>" name="<?php echo $this->get_field_name("donate_link"); ?>" type="text" value="<?php echo esc_attr($donate_link); ?>">
 		</p>
 <?php
 	}
