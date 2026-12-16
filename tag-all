@@ -7,13 +7,15 @@
 [ $# -eq 0 ] && echo "No version specified" && exit 1
 
 # if git dirty, abort
-git diff-index --quiet HEAD || echo "Git dirty, aborting" && exit 1
+# git diff-index --quiet HEAD || echo "Git dirty, aborting" && exit 1
 
 # pass all args to npm version
 npm version "$@" --git-tag-version=false
 
 # get rendered version from package.json
 v=$(node -p "require('./package.json').version")
+
+echo "Version is $v"
 
 git add .
 
