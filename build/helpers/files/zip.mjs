@@ -12,9 +12,15 @@ import { thenLog } from "../Thenable.mjs";
  * @return {() => Promise<string>} function that zips the directory when called
  */
 
-export const zipFiles = (zipFileUrl, dirUrl) => () =>
-	when(
-		`Creating zip archive of ${prettyCwdRelPath(fileURLToPath(dirUrl))} at ${prettyCwdRelPath(fileURLToPath(zipFileUrl))}...`
+export const zipFiles = (zipFileUrl, dirUrl) => () => {
+	const ctx = {
+		pretty: {
+			dir: prettyCwdRelPath(fileURLToPath(dirUrl)),
+			zip: prettyCwdRelPath(fileURLToPath(zipFileUrl)),
+		},
+	};
+	return when(
+		`Creating zip archive of ${ctx.pretty.dir} at ${ctx.pretty.zip}...`
 	).then(() =>
 		new Promise((resolve, reject) => {
 			const zipFilePath = fileURLToPath(zipFileUrl);
@@ -25,7 +31,7 @@ export const zipFiles = (zipFileUrl, dirUrl) => () =>
 
 			output.on("close", () => {
 				resolve(
-					`${zipFilePath} (${archive.pointer().toLocaleString()} total bytes)`
+					`${ctx.pretty.zip} (${archive.pointer().toLocaleString()} total bytes)`
 				);
 			});
 
@@ -42,7 +48,8 @@ export const zipFiles = (zipFileUrl, dirUrl) => () =>
 			return archive.finalize();
 		}).then(
 			thenLog("zip", {
-				project: () => fileURLToPath(zipFileUrl),
+				project: () => ctx.pretty.zip,
 			})
 		)
 	);
+};

@@ -6,6 +6,7 @@
 //   node esbuild.release.mjs --package=theme build one package (theme|plugin)
 //
 
+
 import { base } from "./esbuild.base.mjs";
 
 import { distDir, packages, zipUrl } from "./build/packages.mjs";
@@ -83,7 +84,11 @@ const buildPackage = (p) => {
 		)
 		.then(zipFiles(zipUrl(p), dstDirUrl))
 		.then((artifact) =>
-			when(`Built ${p.slug}.`, { artifact }).then(thenLog("artifact"))
+			when(`Built '${p.slug}'.`, { artifact }).then(
+				thenLog("artifact", {
+					project: (a) => a.artifact,
+				})
+			)
 		);
 };
 

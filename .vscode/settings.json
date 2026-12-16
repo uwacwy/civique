@@ -11,6 +11,12 @@
 		}
 	},
 	"eslint.useFlatConfig": true,
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit",
+		"source.fixAll.prettier": "explicit",
+		"source.fixAll.ts": "explicit",
+		"source.removeUnusedImports": "explicit"
+	},
 	"intelephense.stubs": [
 		"apache",
 		"bcmath",

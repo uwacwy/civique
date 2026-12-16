@@ -40,18 +40,13 @@ export const packages = {
 			{ in: "src/themes/civique/css/civique.scss", out: "civique" },
 			{ in: "src/themes/civique/ts/civique.ts", out: "civique" },
 		],
-		copyGlobs: ["**/*.php", "css/img/brand_logo.png"],
+		copyGlobs: ["**/*.php", "headers/*"],
 	},
 	plugin: {
 		kind: "plugin",
 		slug: "civique-fundraiser",
 		srcDir: new URL("./src/plugins/civique-fundraiser/", root),
-		version: readHeaderVersion(
-			new URL(
-				"./src/plugins/civique-fundraiser/civique-fundraiser.php",
-				root
-			)
-		),
+		version: pkg.version,
 		entryPoints: [
 			{
 				in: "src/plugins/civique-fundraiser/assets/fundraiser.scss",

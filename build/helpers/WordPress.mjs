@@ -1,26 +1,35 @@
 // @ts-check
 import fs from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import pkg from "../../package.json" with { type: "json" };
 import { when } from "./Promises.mjs";
 import { thenLog } from "./Thenable.mjs";
+import { formatPath } from "./Paths.mjs";
 
 /**
  *
  * @param {Object<string, string>} record key-value pairs to convert to stylesheet comment
  * @return {string} WordPress stylesheet comment block
  */
-export const buildThemeStylesheet = (record) =>
-	["/*", ...Object.keys(record).map((k) => `${k}: ${record[k]}`), "*/"].join(
-		"\n"
-	);
+export const buildThemeStylesheet = (record) => {
+	const longestKey = Math.max(...Object.keys(record).map((k) => k.length));
+	return [
+		"/*",
+		...Object.keys(record).map((k) =>
+			" * ".concat(`${k}:`.padEnd(longestKey + 1), ` ${record[k]}`)
+		),
+		"*/",
+	].join("\n");
+};
 
 /**
  *
  * @param {URL} styleCssUrl URL to write the stylesheet comment to
  * @return {() => Promise<void>} function that writes the stylesheet when called
  */
-export const writeWordPressStylesheet = (styleCssUrl) => () =>
-	when(`Writing WordPress stylesheet to ${styleCssUrl}...`).then(() =>
+export const writeWordPressStylesheet = (styleCssUrl) => () => {
+	const pretty = formatPath(fileURLToPath(styleCssUrl));
+	return when(`Writing WordPress stylesheet to ${pretty}...`).then(() =>
 		fs
 			.writeFile(
 				styleCssUrl,
@@ -39,8 +48,9 @@ export const writeWordPressStylesheet = (styleCssUrl) => () =>
 				})
 			)
 			.then(
-				thenLog("writeFile", {
-					project: () => styleCssUrl.pathname,
+				thenLog("write-file", {
+					project: () => pretty,
 				})
 			)
 	);
+};
